@@ -1,0 +1,28 @@
+{
+ "version": "1.1.0",
+ "app": "1.1.0",
+ "notes": "הגרסה הראשונה",
+ "files": {
+  "fonts/OFL.txt": "934a45d3b43276e1f857301e9cb07e00b829cca3d0c13e8e6f8c6790dd6c8a2c",
+  "fonts/handjet-hebrew-500-normal.woff2": "6cb4399b621a5d7175256b41bf7e6afaebefb355471952ec8ccd4aef4175837a",
+  "fonts/handjet-hebrew-600-normal.woff2": "70b8fbdec175b449179e0cdd21a42db7ed4dadedf2889039e1942cc9385fde35",
+  "fonts/handjet-hebrew-700-normal.woff2": "0cc161903097cffa9e3ef793a8eace0450b24457e9e4ccdac09c76504ecf7d57",
+  "fonts/handjet-hebrew-800-normal.woff2": "04a6b4a9173678b415c3e6f1ab8f4f0d5733cc341091e8168970577c5a15ef81",
+  "fonts/handjet-hebrew-900-normal.woff2": "e3083cc4fdfdb7656e4f849436b9bd0d40879307f01a39e7205f1ec9c7736a2f",
+  "fonts/handjet-latin-500-normal.woff2": "3b8d5d4e38fbf216cf5bca5d05b9aa4fa71c96c1dba363f176c1d6863fcf695f",
+  "fonts/handjet-latin-600-normal.woff2": "84c5339142523b13811a87c32fa9d363c3b03695dd99e793f2773019fdf1dc48",
+  "fonts/handjet-latin-700-normal.woff2": "af29e4f92c942faa085ecfe71cc7aa51be72841a5b79985db1347d8eea98b314",
+  "fonts/handjet-latin-800-normal.woff2": "b6d9e454edd5a0887426fcb67182b6b3d24c032a102092fc85a090ba83595ff5",
+  "fonts/handjet-latin-900-normal.woff2": "f3a60427c905001363f019ff4a96e6c47ac11994d55056bbc7352c3eda2917f6",
+  "index.html": "41bd4c9e84efdc819f23884c0019207c157355d7bef23bf7d2420cbb6ba2ccd6",
+  "songs/canon.json": "3db36959d4ab010c55f6f54498fddc1f8c230efd00fbe443e8f3f2cd4b18ae65",
+  "songs/elise.json": "39915d515fe17ed41abd1266edc3a83e606371cab492fbf7fcbd9891bf5c8788",
+  "songs/enter.json": "044de67df96bce14b7b2808429cfb891978fa781ad471f772555b2ef7e46417a",
+  "songs/gymno.json": "45c0d460626d9df9a11eadf896423ab0856f9cf36d2c6b50cb5cbc917ef79394",
+  "songs/impromptu.json": "057430e0b9529ae66c0c55ee583bc6a9704a47c5e3903baf67c5411558082396",
+  "songs/maple.json": "bad38e6e3783574c724a205768e147c0a06004c73091bb6b7af5bc08b1b2e055",
+  "songs/minute.json": "cd7b5c77cf8b635193ed14b1e4c32b03968486216b95c39337a4c269eaed3153",
+  "songs/troll.json": "a01a7ec48ed457ab1f5033be31dc84ecc62f6b6b3750e5799b966fc9d81b60ff",
+  "songs/turk.json": "e0b4a7092ffc6275506b7f0dc3e923f75d511707e485ce2326ef3e726131c2bc"
+ }
+}
