@@ -883,11 +883,11 @@ addEventListener('blur',()=>down.fill(0));
 $('appquit').onclick=()=>gameApp.quit();$('appfull').onclick=()=>gameApp.full();
 if(!gameApp.ownSong)SONGS.splice(SONGS.findIndex(s=>s.id==='mine'),1);
 { // updates
-  const b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
+  const NEWS='כפתור העדכון עובד!',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
   const look=async()=>{last=Date.now();const u=await gameApp.check();if(!u)return;to=u.version;if(u.needsApp){lab('יש גרסה חדשה של המשחק להורדה');b.disabled=true}else{lab('עדכון זמין '+u.version);b.title=u.notes}};
   b.onclick=async()=>{if(b.disabled)return;b.disabled=true;lab('מוריד עדכון…');if(!await gameApp.install()){lab('העדכון נכשל. נסה שוב');b.disabled=false}};
   look();setInterval(()=>{if(b.hidden&&!$('menu').hidden&&Date.now()-last>18e5)look()},6e4);
-  gameApp.version().then(v=>{$('appver').textContent='גרסה '+v});
+  gameApp.version().then(v=>{$('appver').textContent='גרסה '+v+' · מה חדש: '+NEWS});
 }
 showSet();menu();
 tx('meta','readonly',o=>o.getAll()).then(l=>{MY.push(...l.filter(m=>!MY.some(s=>s.id===m.id)).sort((a,b)=>a.id<b.id?1:-1).map(mySong));if(MY.length&&!G)menu()}).catch(()=>{});
