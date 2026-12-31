@@ -1,7 +1,7 @@
 {
- "version": "1.3.1",
+ "version": "1.4.0",
  "app": "1.1.0",
- "notes": "כפתור \"בדוק עדכונים\" בתחתית התפריט",
+ "notes": "אפשר להוסיף גם קובצי MIDI",
  "files": {
   "fonts/OFL.txt": "934a45d3b43276e1f857301e9cb07e00b829cca3d0c13e8e6f8c6790dd6c8a2c",
   "fonts/handjet-hebrew-500-normal.woff2": "6cb4399b621a5d7175256b41bf7e6afaebefb355471952ec8ccd4aef4175837a",
@@ -14,6 +14,6 @@
   "fonts/handjet-latin-700-normal.woff2": "af29e4f92c942faa085ecfe71cc7aa51be72841a5b79985db1347d8eea98b314",
   "fonts/handjet-latin-800-normal.woff2": "b6d9e454edd5a0887426fcb67182b6b3d24c032a102092fc85a090ba83595ff5",
   "fonts/handjet-latin-900-normal.woff2": "f3a60427c905001363f019ff4a96e6c47ac11994d55056bbc7352c3eda2917f6",
-  "index.html": "7926a757a212e55a1780b45674df97b9a18e1f6831f7bae1c7753fb2dfcc0ad6"
+  "index.html": "e38e19d5f9b69698b51acdb632ff7b8df3b1a64e9a3c0f6d16dc10f9ec68b957"
  }
 }

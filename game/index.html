@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ocean Tiles</title>
-<meta name="claude:search" content="Ocean Tiles: a four-lane piano tile rhythm game in Hebrew that listens to the music playing on the computer and turns its beat into falling tiles. The Windows app has the live listening; in the browser a player adds an MP3 and gets tiles on its singing and beat. Four difficulty levels, streaks, stars and best scores, A S D F keys or touch. Pixel art look: a sunken opera house on the sea floor, dithered light, bubbles and little sea creatures, in the style of Piano Tiles.">
+<meta name="claude:search" content="Ocean Tiles: a four-lane piano tile rhythm game in Hebrew that listens to the music playing on the computer and turns its beat into falling tiles. The Windows app has the live listening; in the browser a player adds an MP3 and gets tiles on its singing and beat, or a MIDI file played by a built-in piano. Four difficulty levels, streaks, stars and best scores, A S D F keys or touch. Pixel art look: a sunken opera house on the sea floor, dithered light, bubbles and little sea creatures, in the style of Piano Tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 
 <style>
@@ -100,7 +100,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
     <p id="rec"></p>
   </section>
   <h2 class="mineh">שירים מקובץ</h2>
-  <label id="add"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac"><div><strong>הוסף שיר מהמחשב</strong><span id="addmsg" role="status">קובץ MP3 או M4A. השיר נשאר רק במחשב שלך.</span></div><i></i></label>
+  <label id="add"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.mid,.midi,audio/midi"><div><strong>הוסף שיר מהמחשב</strong><span id="addmsg" role="status">קובץ MP3, M4A או MIDI. השיר נשאר רק במחשב שלך.</span></div><i></i></label>
   <section id="songs" aria-label="השירים שהוספת"></section>
   <p class="tip">לוחצים על האריחים מלמטה למעלה, ואריח ארוך מחזיקים עד הסוף. במחשב: A S D F, כשהאריח נוגע בקו הצהוב. בהאזנה אי אפשר להיפסל, פספוס רק שובר את הרצף. בשיר מקובץ האריחים בצבע אלמוג יושבים על השירה, ואפשר להמשיך אחרי כל פסילה.</p>
   <p class="tip" id="appver" style="text-align:center;padding-bottom:0"></p>
@@ -222,12 +222,12 @@ const MY=[],mem={},VER=5;
 let dbp;
 const idb=()=>dbp||=new Promise((ok,no)=>{const q=indexedDB.open('tiles-songs',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('data')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const tx=async(st,mode,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=f(t.objectStore(st));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
-const useLevel=s=>{const m=s.c&&s.c[set.lv];if(m)Object.assign(s,{lvl:m.tps<2.2?'בינוני':m.tps<3.4?'קשה':'מטורף',v:m.v,rows:m.rows,t0:m.t.map(([r,len,dbl,col,two,sing])=>({r,len,dbl,col,two,sing,n:[]}))});return s};
+const useLevel=s=>{const m=s.c&&s.c[set.lv];if(m)Object.assign(s,{lvl:m.tps<2.2?'בינוני':m.tps<3.4?'קשה':'מטורף',v:m.v,rows:m.rows,t0:m.t.map(([r,len,dbl,col,two,sing,a=[]])=>{const n=[];for(let i=0;i<a.length;i+=3)n.push({o:a[i],m:a[i+1],g:a[i+2]/100});return{r,len,dbl,col,two,sing,n}})});return s};
 const chart=(s,m)=>useLevel(Object.assign(s,{ver:m.c?m.ver:1,full:mmss(m.dur),dur:m.dur,c:m.c}));
-const mySong=m=>chart({id:m.id,audio:1,name:m.name,by:'השיר שלך',bg:'#1c8f86',t:'#ffffff'},m);
+const mySong=m=>chart({id:m.id,audio:!m.midi,name:m.name,by:m.midi?'קובץ MIDI':'השיר שלך',bg:'#1c8f86',t:'#ffffff'},m);
 const mmss=x=>`${x/60|0}:${String(Math.floor(x%60)).padStart(2,'0')}`;
 async function loadAudio(s){
-  if(s.buf)return;
+  if(s.buf||!s.audio)return; // a MIDI song is only its chart, played by the built-in piano
   for(const o of MY)o.buf=null; // one decoded song at a time
   const d=mem[s.id]||await tx('data','readonly',o=>o.get(s.id));
   const buf=await decode(d);
@@ -246,19 +246,80 @@ $('file').onchange=async e=>{
   const f=e.target.files[0],say=t=>$('addmsg').textContent=t;e.target.value='';if(!f)return;
   if(f.size>60e6)return say('הקובץ גדול מדי. נסה קובץ עד 60 מגה.');
   audio();$('file').disabled=true;say('קורא את השיר…');
+  const nm=f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim().slice(0,60)||'השיר שלי';
   try{
-    const data=await f.arrayBuffer(),b=await decode(data);
+    const data=await f.arrayBuffer();
+    if(new TextDecoder('latin1').decode(data.slice(0,4))==='MThd'||/\.midi?$/i.test(f.name)){
+      let m;try{m=midiChart(data)}catch(x){say(x.say||'קובץ ה־MIDI לא תקין. נסה קובץ אחר.');return}
+      m.id='my'+Date.now();m.name=nm;MY.unshift(mySong(m));
+      try{await tx('meta','readwrite',o=>o.put(m));say('השיר מוכן! הוא ראשון ברשימה.')}catch(x){say('השיר מוכן, אבל לא נשמר במכשיר. אחרי סגירה תצטרך להוסיף אותו שוב.')}
+      if(!G)menu();return;
+    }
+    const b=await decode(data);
     if(b.duration<15||b.duration>900){say('השיר צריך להיות באורך של 15 שניות עד 15 דקות.');return}
     const m=await analyse(b,k=>say(`מקשיב לשירה ולקצב… ${Math.round(k*100)}%`));
-    m.id='my'+Date.now();m.name=f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim().slice(0,60)||'השיר שלי';
+    m.id='my'+Date.now();m.name=nm;
     for(const o of MY)o.buf=null;
     const s=mySong(m);s.buf=b;MY.unshift(s);
     try{await tx('data','readwrite',o=>o.put(data,m.id));await tx('meta','readwrite',o=>o.put(m));say('השיר מוכן! הוא ראשון ברשימה.')}
     catch(x){mem[m.id]=data;say('השיר מוכן, אבל לא נשמר במכשיר. אחרי סגירה תצטרך להוסיף אותו שוב.')}
     if(!G)menu();
-  }catch(x){say('לא הצלחתי לפתוח את הקובץ. נסה MP3 או M4A אחר.')}
+  }catch(x){say('לא הצלחתי לפתוח את הקובץ. נסה MP3, M4A או MIDI אחר.')}
   finally{$('file').disabled=false}
 };
+/* MIDI files: read the notes, pick the melody, and build one chart per difficulty.
+   Tapping a tile plays its notes; drums are left out and every instrument sounds like the piano. */
+function midiChart(ab){
+  const d=new DataView(ab),bad=t=>{throw Object.assign(Error(t),{say:t})},u8=i=>d.getUint8(i);
+  if(d.byteLength<14||d.getUint32(0)!==0x4d546864)bad('זה לא קובץ MIDI תקין.');
+  const div=d.getUint16(12),nt=d.getUint16(10);let p=8+d.getUint32(4);const tempo=[[0,500000]],ev=[];
+  if(div&0x8000)bad('קובץ ה־MIDI הזה בפורמט זמן שהמשחק לא תומך בו.');
+  for(let k=0;k<nt&&p+8<=d.byteLength;k++){
+    const id=d.getUint32(p),end=Math.min(d.byteLength,p+8+d.getUint32(p+4));p+=8;if(id!==0x4d54726b){k--;p=end;continue}
+    let t=0,run=0;const on={};const vl=()=>{let v=0,b;do{b=u8(p++);v=v*128+(b&127)}while(b&128&&p<end);return v};
+    while(p<end){
+      t+=vl();let st=u8(p);if(st&128){p++;if(st<0xf0)run=st}else st=run;
+      if(st===0xff){const ty=u8(p++),n=vl();if(ty===0x51&&n===3)tempo.push([t,u8(p)<<16|u8(p+1)<<8|u8(p+2)]);p+=n;if(ty===0x2f)break}
+      else if(st===0xf0||st===0xf7)p+=vl();
+      else if(st>=0x80){
+        const h=st>>4,c=st&15,a=u8(p++),b=h===12||h===13?0:u8(p++);
+        if(c!==9&&(h===8||h===9)){const q=c*128+a;if(on[q]){const e=on[q];e.d=t-e.t;delete on[q]}if(h===9&&b){const e={t,d:div,m:a,v:b,part:k*16+c};on[q]=e;ev.push(e)}}
+      }else p++;
+    }
+    p=end;
+  }
+  if(ev.length<12)bad('לא מצאתי בקובץ מספיק תווים (חוץ מתופים).');
+  // ticks to seconds through the tempo changes
+  tempo.sort((a,b)=>a[0]-b[0]);const seg=[];let sec=0;tempo.forEach(([t,u],i)=>{if(i)sec+=(t-tempo[i-1][0])/div*tempo[i-1][1]/1e6;seg.push([t,sec,u])});
+  const S=t=>{let i=seg.length-1;while(i&&seg[i][0]>t)i--;return seg[i][1]+(t-seg[i][0])/div*seg[i][2]/1e6};
+  for(const e of ev){const a=S(e.t);e.d=S(e.t+e.d)-a;e.s=a;while(e.m<28)e.m+=12;while(e.m>98)e.m-=12}
+  ev.sort((a,b)=>a.s-b.s||b.m-a.m);const z=ev[0].s;ev.forEach(e=>e.s-=z);
+  const dur=Math.max(...ev.map(e=>e.s+Math.min(e.d,4)))+.6;if(dur<5||dur>1500)bad('השיר צריך להיות באורך של 5 שניות עד 25 דקות.');
+  // melody: the highest part that plays often enough; inside it, the top note of each moment
+  const parts={};for(const e of ev)(parts[e.part]||=[]).push(e);
+  const L=Object.values(parts),big=Math.max(...L.map(a=>a.length)),lead=L.filter(a=>a.length>big*.2).sort((a,b)=>b.reduce((x,e)=>x+e.m,0)/b.length-a.reduce((x,e)=>x+e.m,0)/a.length)[0],solo=L.length===1,mid=[...lead].sort((a,b)=>a.m-b.m)[lead.length>>1].m;
+  // moments: notes that start together
+  const M=[];for(const e of ev){const l=M.at(-1);if(l&&e.s-l.s<.035)l.n.push(e);else M.push({s:e.s,n:[e]})}
+  for(const c of M){const a=c.n.filter(e=>e.part===lead[0].part&&(!solo||e.m>=mid-7)).sort((x,y)=>y.m-x.m);c.top=a[0]||null;c.w=(c.top?2+c.top.v/127:.45)+Math.min(5,c.n.length)*.18+(c.top?Math.min(1,c.top.d)*.4:0)}
+  const c=[];
+  for(let lv=0;lv<4;lv++){
+    const v=[4.2,5.6,7,6.3][lv],per=[2.1,3.1,4.5,4][lv],pick=[];
+    for(let a=0,i=0;a<dur;a+=4){const g=[];while(i<M.length&&M[i].s<a+4)g.push(M[i++]);const lim=g.map(x=>x.w).sort((x,y)=>y-x)[Math.round(per*4)-1]??0;pick.push(...g.filter(x=>x.w>=lim))}
+    const bw=[0],from=[];let j=0;pick.forEach((x,i)=>{while(pick[j].s<=x.s-.985/v)j++;const q=bw[j]+x.w;if(q>bw[i]){bw.push(q);from.push(j)}else{bw.push(bw[i]);from.push(-1)}});
+    const sel=[];for(let i=pick.length;i;)if(from[i-1]>=0){sel.unshift(pick[i-1]);i=from[i-1]}else i--;
+    const T=[];let pc=-1,p2=-1,pp=null,ld=-9;
+    sel.forEach((x,i)=>{
+      const s=x.s*v,nx=sel[i+1]?sel[i+1].s*v:dur*v,w=sel.slice(Math.max(0,i-7),i+8).map(y=>(y.top||y.n[0]).m),m=(x.top||x.n[0]).m,lo=Math.min(...w),hi=Math.max(...w),want=hi-lo<2?1.5:(m-lo)/(hi-lo)*3,dir=pp==null?0:Math.sign(m-pp);
+      let col=0,bs=99;for(const k of[0,1,2,3]){if(k===pc)continue;const q=Math.abs(k-want)+(dir&&Math.sign(k-pc)!==dir?1.1:0)+(k===p2?.5:0);if(q<bs){bs=q;col=k}}
+      const long=Math.min(nx-s,(x.top||x.n[0]).d*v),len=long>=Math.max(1.9,.42*v)?Math.min(5,Math.floor(long*2)/2):1,two=len===1&&x.n.length>=4&&s-ld>[12,8,5,6][lv]&&nx-s>1.1?(col+2)%4:-1;if(two>=0)ld=s;
+      T.push([+s.toFixed(2),len,two>=0?1:0,col,two,0,[]]);p2=pc;pc=col;pp=m;
+    });
+    // every note of the piece sounds with the tile it falls on
+    let k=0;for(const x of M){while(k+1<T.length&&T[k+1][0]<=x.s*v+.02)k++;const o=Math.max(0,x.s*v-T[k][0]);for(const e of x.n)T[k][6].push(+o.toFixed(2),e.m,e===x.top?Math.round(62+e.v*.3):Math.round((x.n.length>6?14:20)+e.v*.18))}
+    c.push({v,rows:+(dur*v).toFixed(3),tps:T.length/dur,t:T});
+  }
+  return{ver:VER,midi:1,dur,c};
+}
 /* Song analysis, version 3: one chart per difficulty. Bump VER to have saved songs analysed again.
    1. Stereo spectrum per frame: all bands (drums, tempo) and the centre of the mix at voice frequencies (singing).
    2. Tempo and beats from the drums.
@@ -736,7 +797,7 @@ setInterval(()=>{
 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function menu(){
-  $('songs').innerHTML=MY.map(s=>{const b=best[bk(s.id)];return `${s.audio?'<div class="mine">':''}<button class="song" id="song-${s.id}" data-id="${s.id}" ><img src="${creature(s.id)}" alt=""><div><strong>${esc(s.name)}</strong><span>${s.by} · ${s.lvl||'ייבנה מחדש בפתיחה'}${s.full?` · ${s.full} דקות`:''}${b?` · שיא ${+b.p||0}`:''}</span><div aria-label="${starTxt(b?+b.s||0:0)}">${icons(b?+b.s||0:0,'#ffd166','#3a6f86')}</div></div><div class="go"></div></button>${s.audio?`<button class="del" data-del="${s.id}">מחק</button></div>`:''}`}).join('');
+  $('songs').innerHTML=MY.map(s=>{const b=best[bk(s.id)];return `<div class="mine"><button class="song" id="song-${s.id}" data-id="${s.id}" ><img src="${creature(s.id)}" alt=""><div><strong>${esc(s.name)}</strong><span>${s.by} · ${s.lvl||'ייבנה מחדש בפתיחה'}${s.full?` · ${s.full} דקות`:''}${b?` · שיא ${+b.p||0}`:''}</span><div aria-label="${starTxt(b?+b.s||0:0)}">${icons(b?+b.s||0:0,'#ffd166','#3a6f86')}</div></div><div class="go"></div></button><button class="del" data-del="${s.id}">מחק</button></div>`}).join('');
   const b=best[bk('live')];$('rec').textContent=b?`השיא שלך ברמה הזו: ${b.p}`:'';
 }
 $('songs').onclick=e=>{
@@ -777,7 +838,7 @@ function start(song){
   $('menu').hidden=true;$('game').hidden=false;$('panel').hidden=true;$('pause').hidden=false;$('load').hidden=true;size();
   G={song,st:'ready',scroll:0,v:song.v,lap:0,made:0,tiles:[{s:1,len:1,col:1+(Math.random()*2|0),n:[],start:1}],score:0,stars:0,fx:[],pc:-1,over:0,flash:0,bad:null};
   G.pc=G.tiles[0].col;hud();cancelAnimationFrame(raf);
-  const g=G;g.st='load';$('bar').style.backgroundSize='0% 100%';$('loadmsg').textContent='מקשיב לשיר ובונה אריחים';if(!song.t0||(song.audio&&!song.buf))$('load').hidden=false;
+  const g=G;g.st='load';$('bar').style.backgroundSize='0% 100%';$('loadmsg').textContent=song.audio?'מקשיב לשיר ובונה אריחים':'מכין את הפסנתר';if(!song.t0||(song.audio&&!song.buf))$('load').hidden=false;
   loadAudio(song).then(()=>{if(G===g)prepare(song,()=>{if(G!==g)return;addLap();g.st='ready';last=performance.now();raf=requestAnimationFrame(loop)})}).catch(()=>{if(G===g){home();$('songs').querySelector('#song-'+song.id+' span').textContent='השיר לא נטען. בדוק את החיבור ונסה שוב.'}});
 }
 function addLap(){
@@ -785,8 +846,8 @@ function addLap(){
   { // lanes come from the analysis; every second round is mirrored
     const c=x=>L%2?3-x:x;
     for(const t of s.t0){
-      const mk=x=>G.tiles.push({s:base+t.r,len:t.len,col:c(x),n:[],sing:t.sing,lap:L*3+Math.min(2,t.r/s.rows*3|0)});
-      mk(t.col);if(t.dbl)mk(t.two);
+      const mk=(x,n=[])=>G.tiles.push({s:base+t.r,len:t.len,col:c(x),n,sing:t.sing,lap:L*3+Math.min(2,t.r/s.rows*3|0)});
+      mk(t.col,t.n);if(t.dbl)mk(t.two);
     }
   }
 }
@@ -1011,7 +1072,7 @@ addEventListener('blur',()=>down.fill(0));
 
 $('appquit').onclick=()=>gameApp.quit();$('appfull').onclick=()=>gameApp.full();
 { // updates
-  const NEWS='כפתור "בדוק עדכונים" בתחתית התפריט',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
+  const NEWS='אפשר להוסיף גם קובצי MIDI',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
   const look=async()=>{last=Date.now();const u=await gameApp.check();if(!u)return;to=u.version;if(u.needsApp){lab('יש גרסה חדשה של המשחק להורדה');b.disabled=true}else{lab('עדכון זמין '+u.version);b.title=u.notes}};
   b.onclick=async()=>{if(b.disabled)return;b.disabled=true;lab('מוריד עדכון…');if(!await gameApp.install()){lab('העדכון נכשל. נסה שוב');b.disabled=false}};
   look();setInterval(()=>{if(b.hidden&&!$('menu').hidden&&Date.now()-last>12e4)look()},15e3);
