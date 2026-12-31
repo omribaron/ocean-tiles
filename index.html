@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Ocean Tiles להורדה</title>
+<meta name="claude:search" content="Landing page in Hebrew for Ocean Tiles, a pixel art rhythm game for Windows that listens to the music playing on the computer and turns it into falling piano tiles. Shows a self-playing board in a sunken opera house, how it works, features, screenshots, install steps, questions and a download button.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--OG--><meta name="description" content="משחק פיקסלים שמקשיב למוזיקה שמתנגנת במחשב והופך אותה לאריחים. חינם, ל-Windows.">
+<meta property="og:type" content="website"><meta property="og:title" content="Ocean Tiles"><meta property="og:description" content="שימו שיר בספוטיפיי, והמשחק הופך אותו לאריחים בזמן אמת. חינם, ל-Windows.">
+<meta property="og:url" content="https://omribaron.github.io/ocean-tiles/"><meta property="og:image" content="https://omribaron.github.io/ocean-tiles/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="site/icon.png"><meta name="theme-color" content="#07121f"><!--/OG-->
+<style>@font-face{font-family:Handjet;font-weight:500;font-display:swap;src:url(game/fonts/handjet-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}@font-face{font-family:Handjet;font-weight:600;font-display:swap;src:url(game/fonts/handjet-hebrew-600-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}@font-face{font-family:Handjet;font-weight:700;font-display:swap;src:url(game/fonts/handjet-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}@font-face{font-family:Handjet;font-weight:800;font-display:swap;src:url(game/fonts/handjet-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}@font-face{font-family:Handjet;font-weight:900;font-display:swap;src:url(game/fonts/handjet-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}@font-face{font-family:Handjet;font-weight:500;font-display:swap;src:url(game/fonts/handjet-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026}@font-face{font-family:Handjet;font-weight:600;font-display:swap;src:url(game/fonts/handjet-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026}@font-face{font-family:Handjet;font-weight:700;font-display:swap;src:url(game/fonts/handjet-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026}@font-face{font-family:Handjet;font-weight:800;font-display:swap;src:url(game/fonts/handjet-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026}@font-face{font-family:Handjet;font-weight:900;font-display:swap;src:url(game/fonts/handjet-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026}</style>
+<style>
+:root{color-scheme:dark;--bg:#07121f;--deep:#0b1e33;--mid:#10314a;--sea:#17506b;--tide:#3fa7a0;--ivory:#d9f2e0;--soft:#a9dccb;--hot:#ff7d66;--sun:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ivory);font:500 23px/1.4 Handjet,'Courier New',monospace;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}img{display:block;max-width:100%;height:auto}
+h2{font-size:clamp(46px,7vw,68px);font-weight:900;line-height:.95;text-wrap:balance}
+h3{font-size:30px;font-weight:800;line-height:1.1}
+a{color:var(--sun)}
+canvas,.shot img{image-rendering:pixelated}
+.in{width:min(1120px,100%);margin-inline:auto;padding-inline:max(18px,4vw)}
+.px{clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+.get{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:92px;padding:10px 40px 16px;background:var(--hot);color:var(--bg);text-decoration:none;font-size:clamp(34px,5vw,46px);font-weight:900;line-height:1;box-shadow:inset 0 -8px 0 #a33443,inset 0 4px 0 #ffd0bd}
+.get small{font-size:20px;font-weight:600}
+.get:hover,.get:focus-visible{background:var(--sun);box-shadow:inset 0 -8px 0 #b87a22,inset 0 4px 0 #fff0b8;outline:0}.get:active{transform:translateY(4px)}
+.edge{height:16px;background-size:16px 16px;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;min-height:min(100svh,900px);padding-block:clamp(110px,17vh,150px) 60px}
+h1{font-size:clamp(76px,12.5vw,168px);font-weight:900;line-height:.78;direction:ltr;text-align:right;text-shadow:4px 0 0 var(--bg),-4px 0 0 var(--bg),0 -4px 0 var(--bg),0 4px 0 var(--bg),4px 8px 0 var(--bg),8px 14px 0 #07121f99}
+.lead{font-size:clamp(28px,3.4vw,38px);font-weight:700;line-height:1.12;margin:30px 0 28px;text-wrap:balance;text-shadow:2px 0 0 var(--bg),-2px 0 0 var(--bg),0 2px 0 var(--bg),0 -2px 0 var(--bg),0 4px 0 var(--bg)}
+#phone{margin-top:16px;font-size:21px;background:#07121fe0;padding:12px 16px;max-width:460px}
+#phone button{font:inherit;font-weight:700;color:var(--bg);background:var(--sun);border:0;min-height:44px;padding:0 16px;margin-top:8px;cursor:pointer;display:block}
+.board{justify-self:center;width:min(360px,100%);box-shadow:0 0 0 4px var(--bg),0 0 0 8px #c98a2e,0 0 0 12px var(--bg)}
+#board{display:block;width:100%;aspect-ratio:120/200}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr;gap:36px;padding-top:120px;text-align:center;justify-items:center}h1{text-align:center}.board{width:min(300px,84%)}#phone{margin-inline:auto}}
+</style>
+<header class="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="in">
+    <div>
+      <h1 lang="en">Ocean Tiles</h1>
+      <p class="lead">שימו שיר, והמשחק מקשיב לו והופך אותו לאריחים בזמן שהוא מתנגן</p>
+      <a class="get px" data-get href="https://github.com/omribaron/ocean-tiles/releases/latest/download/OceanTilesSetup.exe">הורידו ל-Windows<small>חינם, 105 מגה, Windows 10 ומעלה</small></a>
+      <div id="phone" hidden>המשחק מותקן רק במחשב Windows. שמרו את הקישור ופתחו אותו שם.<button id="copy" class="px">העתקת קישור</button></div>
+    </div>
+    <div class="board"><canvas id="board" width="120" height="200" role="img" aria-label="הדגמה: אריחים יורדים בארבעה טורים ונלחצים על הקו הצהוב"></canvas></div>
+  </div>
+</header>
+
+<style>
+.how{background:var(--sea);padding-block:clamp(48px,7vw,84px) clamp(40px,6vw,72px)}
+#wave{display:block;width:100%;height:clamp(120px,20vw,200px);margin:32px 0 24px;background:var(--bg)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;list-style:none;padding:0}
+.three p{color:#d9f2e0}
+@media(max-width:760px){.three{grid-template-columns:1fr;gap:20px}}
+</style>
+<section class="how">
+  <div class="in">
+    <h2>כל שיר שמתנגן במחשב הוא שלב</h2>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <ol class="three">
+      <li><h3>שמים מוזיקה</h3><p>ספוטיפיי, יוטיוב, או כל תוכנה אחרת. אין צורך לחבר חשבון.</p></li>
+      <li><h3>המשחק תופס את הקצב</h3><p>אחרי כ-5 שניות הקשבה הוא מבין מה הקצב ומנבא מה יבוא.</p></li>
+      <li><h3>האריחים יורדים</h3><p>לוחצים עליהם על הקו, יחד עם השיר. פספסתם? השיר ממשיך, רק הרצף נשבר.</p></li>
+    </ol>
+  </div>
+</section>
+<div class="edge" data-a="#17506b" data-b="#10314a"></div>
+
+<style>
+.look{background:var(--mid);padding-block:clamp(44px,6vw,76px)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
+.shot{margin:0}.shot div{box-shadow:0 0 0 4px var(--bg),0 0 0 8px #c98a2e;margin:8px}.shot figcaption{padding:12px 8px 0;font-size:22px;color:var(--ivory)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;list-style:none;padding:0;margin-top:44px}
+.list li{display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:start}.list canvas,.list img{width:56px;height:56px;image-rendering:pixelated}
+.list p{color:var(--soft)}
+@media(max-width:760px){.shots,.list{grid-template-columns:1fr}}
+</style>
+<section class="look">
+  <div class="in">
+    <h2>בית אופרה ששקע לקרקעית הים</h2>
+    <div class="shots">
+      <figure class="shot"><div><img src="site/play.png" width="1280" height="800" alt="צילום מהמשחק: אריחים עם האותיות A S D F יורדים מעל קו צהוב, משני הצדדים יציעים שקועים"></div><figcaption>האזנה חיה, רצף של 80</figcaption></figure>
+      <figure class="shot"><div><img src="site/menu.png" width="1280" height="800" alt="המסך הראשי של Ocean Tiles עם הכפתור האזן ושחק"></div><figcaption>המסך הראשי</figcaption></figure>
+    </div>
+    <ul class="list" id="list">
+      <li><img alt="" data-c="star"><div><h3>ארבע רמות</h3><p>מרגיל ועד מטורף, עם שיא נפרד לכל רמה.</p></div></li>
+      <li><img alt="" data-c="canon"><div><h3>גם קבצים משלכם</h3><p>מוסיפים MP3 ומקבלים אריחים על השירה, או MIDI ומנגנים את התווים בעצמכם.</p></div></li>
+      <li><img alt="" data-c="maple"><div><h3>נעים לעיניים</h3><p>בועות ואדוות עולות נגד כיוון האריחים, כדי להפחית את תחושת המריחה אחרי משחק ארוך.</p></div></li>
+      <li><img alt="" data-c="turk"><div><h3>מתעדכן בלחיצה</h3><p>כשיש גרסה חדשה מופיע כפתור במשחק. לא צריך להתקין שוב.</p></div></li>
+    </ul>
+  </div>
+</section>
+<div class="edge" data-a="#10314a" data-b="#0b1e33"></div>
+
+<style>
+.inst{background:var(--deep);padding-block:clamp(44px,6vw,76px)}
+.inst .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 64px;align-items:start}
+.inst ol{padding-inline-start:32px;font-size:25px}.inst ol li{padding-block:7px}.inst li::marker{color:var(--sun);font-weight:900}
+.warn{background:var(--sun);color:var(--bg);padding:24px 26px 28px}.warn p{margin-top:8px}
+@media(max-width:760px){.inst .in{grid-template-columns:1fr}}
+</style>
+<section class="inst" id="install">
+  <div class="in">
+    <div>
+      <h2>דקה ואתם בפנים</h2>
+      <ol>
+        <li>מורידים ומפעילים את OceanTilesSetup.exe</li>
+        <li>לוחצים "הבא" עד הסוף. לא צריך סיסמת מנהל</li>
+        <li>פותחים את המשחק ולוחצים "האזן ושחק"</li>
+        <li>מפעילים שיר, ומשחקים עם A S D F או עם מקשים שבוחרים</li>
+      </ol>
+    </div>
+    <div class="warn px">
+      <h3>Windows יציג אזהרה, וזה צפוי</h3>
+      <p>זה משחק עצמאי בלי חתימה דיגיטלית בתשלום, אז יופיע "Windows הגן על המחשב שלך". אם הורדתם את הקובץ מהדף הזה, לחצו "מידע נוסף" ואז "הפעל בכל זאת".</p>
+      <p>אם כתוב שנמצא וירוס, או שקיבלתם את הקובץ ממקום אחר, אל תפעילו אותו.</p>
+    </div>
+  </div>
+</section>
+<div class="edge" data-a="#0b1e33" data-b="#07121f"></div>
+
+<style>
+.faq{padding-block:clamp(40px,5vw,64px) 40px}
+.faq dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 64px;margin:28px 0 0}.faq dt{font-size:28px;font-weight:800;line-height:1.1}.faq dd{margin:4px 0 0;color:var(--soft)}
+.end{text-align:center;padding-block:36px 60px}
+footer{border-top:4px solid var(--mid);padding-block:22px 34px;font-size:20px;color:var(--soft)}footer p+p{margin-top:6px}
+code{font:16px/1.4 Consolas,monospace;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+@media(max-width:760px){.faq dl{grid-template-columns:1fr}}
+</style>
+<section class="faq">
+  <div class="in">
+    <h2>שאלות</h2>
+    <dl>
+      <div><dt>המשחק מקליט אותי?</dt><dd>לא. הוא שומע רק את מה שהמחשב משמיע, לא את המיקרופון, ולא שומר את המוזיקה.</dd></div>
+      <div><dt>זה עולה כסף?</dt><dd>לא. חינם, בלי פרסומות ובלי הרשמה.</dd></div>
+      <div><dt>יש גרסה למק או לטלפון?</dt><dd>כרגע רק ל-Windows 10 ומעלה, 64 ביט.</dd></div>
+      <div><dt>האריחים לא יושבים על הקצב?</dt><dd>לחצו "כוונון" בזמן ההאזנה והקישו רווח עם התופים. עוזר במיוחד באוזניות בלוטות'.</dd></div>
+      <div><dt>זה עובד עם כל שיר?</dt><dd>הכי טוב עם תופים ברורים. בשירים שקטים או בלי קצב קבוע יהיו יותר פספוסים של המשחק.</dd></div>
+      <div><dt>איך מסירים?</dt><dd>מהגדרות Windows, כמו כל אפליקציה. אפשר לבחור אם לשמור את השיאים.</dd></div>
+    </dl>
+  </div>
+  <div class="in end"><a class="get px" data-get href="https://github.com/omribaron/ocean-tiles/releases/latest/download/OceanTilesSetup.exe">הורידו את Ocean Tiles<small>חינם, ל-Windows</small></a></div>
+</section>
+<footer><div class="in">
+  <p>נוצר על ידי עומרי. <a href="https://github.com/omribaron/ocean-tiles">המשחק ב-GitHub</a></p>
+  <p>Ocean Tiles לא קשור לספוטיפיי או ליוטיוב. הגופן: Handjet, ברישיון OFL.</p>
+  <p>SHA-256 של קובץ ההתקנה: <code>8fb38b8d7b714a7efdc24e8cb5833decc561a58827d839c4a94b7f1ce7b12c5f</code></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id),STILL=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const newC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const SEA=['#07121f','#0b1e33','#10314a','#17506b','#237a86','#3fa7a0','#8fd3bd','#d9f2e0','#ffd166','#c98a2e','#ff7d66','#a33443','#4a1e3a'];
+function reduce(c,pal,amt=26,outline){
+  const x=c.getContext('2d'),w=c.width,h=c.height,im=x.getImageData(0,0,w,h),d=im.data,P=pal.map(rgb);
+  for(let i=0;i<w*h;i++){
+    const j=i*4;if(d[j+3]<128){d[j+3]=0;continue}
+    const o=((BAY[(i/w&3)*4+(i%w&3)]+.5)/16-.5)*amt;let b=0,bd=1e9;
+    for(let q=0;q<P.length;q++){const e=(d[j]+o-P[q][0])**2*.9+(d[j+1]+o-P[q][1])**2*1.3+(d[j+2]+o-P[q][2])**2;if(e<bd){bd=e;b=q}}
+    d[j]=P[b][0];d[j+1]=P[b][1];d[j+2]=P[b][2];d[j+3]=255;
+  }
+  if(outline){const a=[];for(let i=0;i<w*h;i++)if(!d[i*4+3]){const X=i%w;if((X&&d[i*4-1])||(X<w-1&&d[i*4+7])||d[(i-w)*4+3]||d[(i+w)*4+3])a.push(i)}const k=rgb(outline);for(const i of a)d.set([...k,255],i*4)}
+  x.putImageData(im,0,0);return c;
+}
+/* 5x7 letters for inside the canvases */
+const FONT={'A':'01110100011000111111100011000110001','B':'11110100011000111110100011000111110','C':'01110100011000010000100001000101110','D':'11110100011000110001100011000111110','E':'11111100001000011110100001000011111','F':'11111100001000011110100001000010000','G':'01110100011000010111100011000101111','H':'10001100011000111111100011000110001','I':'01110001000010000100001000010001110','J':'00111000100001000010000101001001100','K':'10001100101010011000101001001010001','L':'10000100001000010000100001000011111','M':'10001110111010110101100011000110001','N':'10001110011010110011100011000110001','O':'01110100011000110001100011000101110','P':'11110100011000111110100001000010000','Q':'01110100011000110001101011001001101','R':'11110100011000111110101001001010001','S':'01111100001000001110000010000111110','T':'11111001000010000100001000010000100','U':'10001100011000110001100011000101110','V':'10001100011000110001100010101000100','W':'10001100011000110101101011010101010','X':'10001100010101000100010101000110001','Y':'10001100010101000100001000010000100','Z':'11111000010001000100010001000011111','+':'00000001000010011111001000010000000','0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100',';':'00000001000000000000001000010001000',"'":'00100001000100000000000000000000000',',':'00000000000000000000001000010001000','.':'00000000000000000000000000110001100','/':'00001000010001000100010001000010000','[':'01110010000100001000010000100001110',']':'01110000100001000010000100001001110','-':'00000000000000011111000000000000000','=':'00000000001111100000111110000000000','←':'00000001000100011111010000010000000','→':'00000001000001011111000100010000000','↑':'00000001000111010101001000010000000','↓':'00000001000010010101011100010000000'};
+const glyph=(x,t,X,Y,k,col)=>{x.fillStyle=col;[...t].forEach((c,n)=>{const f=FONT[c];if(f)for(let i=0;i<35;i++)if(f[i]==='1')x.fillRect(X+(n*6+i%5)*k,Y+(i/5|0)*k,k,k)})};
+/* every song gets its own sea creature, grown from its id */
+const crea={};
+function creature(id){
+  if(crea[id])return crea[id];
+  let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);
+  const rnd=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296};for(let i=0;i<9;i++)rnd();
+  const C=[['#ff7d66','#a33443'],['#ffd166','#c98a2e'],['#8fd3bd','#3fa7a0'],['#c79bff','#6b4bb0'],['#ff9ec4','#a33475'],['#7fc4ff','#2f6fb0']][rnd()*6|0];
+  const c=newC(14,14),x=c.getContext('2d'),g=[];
+  for(let y=0;y<11;y++){g[y]=[];for(let i=0;i<6;i++){const d=Math.hypot((5.6-i)/5.6,(y-4)/4.6);g[y][i]=y<8?d<1.05-rnd()*.38:(i+(rnd()*2|0))%2&&g[7][i]&&rnd()<.85}} // round body, loose arms
+  const put=(X,Y,k)=>{x.fillStyle=k;x.fillRect(X,Y,1,1);x.fillRect(13-X,Y,1,1)};
+  const on=(X,Y)=>X>=6||(g[Y]&&g[Y][X]);
+  for(let y=0;y<11;y++)for(let i=0;i<7;i++)if(i<6?g[y][i]:y<8)for(const [a,b] of[[0,1],[0,-1],[1,0],[-1,0]])put(i+a+(i+a>6?-1:0),y+b+1,'#07121f');
+  const sp=rnd();for(let y=0;y<11;y++)for(let i=0;i<7;i++)if(i<6?g[y][i]:y<8)put(i,y+1,y>5||rnd()<.12*sp?C[1]:C[0]);
+  const ey=3+(rnd()*2|0),ex=4+(rnd()*2|0);put(ex,ey+1,'#f4fff8');put(ex,ey+2,'#07121f');
+  return crea[id]=c.toDataURL();
+}
+/* the sunken opera house */
+function hall(w,h){
+  const c=newC(w,h),x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#2a8a90');g.addColorStop(.3,'#17506b');g.addColorStop(.68,'#0c2540');g.addColorStop(1,'#07121f');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const poly=(col,...p)=>{x.fillStyle=col;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()};
+  // far wall with its arch and a doorway of light
+  const m=w/2,aw=Math.min(w*.33,h*.62);x.fillStyle='#0e2c46';x.beginPath();x.moveTo(m-aw,h);x.lineTo(m-aw,h*.42);x.quadraticCurveTo(m-aw,h*.13,m,h*.13);x.quadraticCurveTo(m+aw,h*.13,m+aw,h*.42);x.lineTo(m+aw,h);x.fill();
+  g=x.createRadialGradient(m,h*.52,2,m,h*.52,aw);g.addColorStop(0,'#2f8f92');g.addColorStop(.6,'#164663');g.addColorStop(1,'#0c2540');x.fillStyle=g;
+  x.beginPath();x.moveTo(m-aw*.86,h);x.lineTo(m-aw*.86,h*.44);x.quadraticCurveTo(m-aw*.86,h*.2,m,h*.2);x.quadraticCurveTo(m+aw*.86,h*.2,m+aw*.86,h*.44);x.lineTo(m+aw*.86,h);x.fill();
+  // far columns behind the arch
+  for(let i=-3;i<=3;i++){x.fillStyle='#123a55';x.fillRect(m+i*aw*.24-aw*.025,h*.4,aw*.05,h*.5);x.fillRect(m+i*aw*.24-aw*.045,h*.39,aw*.09,h*.02)}
+  // light falling in from the broken roof
+  for(const [a,b,k] of[[.3,.12,.3],[.48,.4,.36],[.63,.74,.26],[.8,.98,.18]]){g=x.createLinearGradient(0,0,0,h*.95);g.addColorStop(0,`rgba(143,227,205,${k*1.5})`);g.addColorStop(1,'rgba(143,227,205,0)');poly(g,[w*a-w*.02,0],[w*a+w*.035,0],[w*b+w*.09,h*.95],[w*b-w*.08,h*.95])}
+  // balconies on both sides
+  const sw=Math.max(w*.2,Math.min(w*.27,h*.5));
+  for(const sd of[0,1]){
+    x.save();if(sd){x.translate(w,0);x.scale(-1,1)}
+    poly('#0c2036',[0,0],[sw*.86,0],[sw*.98,h*.1],[sw*.8,h],[0,h]);
+    x.fillStyle='#10314a';x.fillRect(sw*.8,0,sw*.09,h);x.fillStyle='#1d5a72';x.fillRect(sw*.8,0,Math.max(1,sw*.02),h);
+    for(let i=0;i<4;i++){
+      const y=h*(.1+i*.215),n=3,q=h*.13;
+      for(let j=0;j<n;j++){const a=sw*(.05+j*.255),b=sw*.17;x.fillStyle='#07121f';x.beginPath();x.moveTo(a,y+q);x.lineTo(a,y+q*.35);x.quadraticCurveTo(a+b/2,y-q*.15,a+b,y+q*.35);x.lineTo(a+b,y+q);x.fill();
+        if((i*5+j*3+sd*2)%7===1){g=x.createRadialGradient(a+b/2,y+q*.6,.5,a+b/2,y+q*.6,b*.9);g.addColorStop(0,'#ffd166');g.addColorStop(.35,'#c98a2e');g.addColorStop(1,'rgba(74,30,58,0)');x.fillStyle=g;x.fillRect(a,y+q*.1,b,q*.9)}}
+      const ly=y+q;poly('#4a1e3a',[0,ly],[sw*.93,ly+h*.012],[sw*.9,ly+h*.06],[sw*.8,ly+h*.075],[0,ly+h*.068]);
+      poly('#c98a2e',[0,ly-1],[sw*.95,ly+h*.01],[sw*.95,ly+h*.01+Math.max(1.2,h*.009)],[0,ly+Math.max(1.2,h*.009)]);
+      x.fillStyle='#a33443';for(let j=0;j<6;j++){x.beginPath();x.arc(sw*(.07+j*.15),ly+h*.036,h*.017,0,Math.PI);x.fill()}
+      x.fillStyle='#ffd166';for(let j=0;j<6;j++)x.fillRect(Math.round(sw*(.145+j*.15)),Math.round(ly+h*.03),1,1);
+      // weed hanging from the ledge
+      x.strokeStyle='#237a86';x.lineWidth=Math.max(1,h*.006);for(let j=0;j<5;j++){const a=sw*(.1+((j*37+i*23+sd*11)%80)/100),l=h*(.03+((j*13+i*7)%6)*.011);x.beginPath();x.moveTo(a,ly+h*.06);x.quadraticCurveTo(a+3,ly+h*.06+l*.5,a-1,ly+h*.06+l);x.stroke()}
+    }
+    x.restore();
+  }
+  // torn curtain
+  const n=Math.max(5,Math.round(w/(h*.17))),d=w/n;
+  for(let i=0;i<n;i++){const L=h*(.1+[.05,.01,.03,0,.02,.06,.015][i%7]+(Math.abs(i+.5-n/2)/n)*.13),a=i*d;g=x.createLinearGradient(a,0,a+d,0);g.addColorStop(0,'#4a1e3a');g.addColorStop(.4,'#c24a50');g.addColorStop(.55,'#ff7d66');g.addColorStop(1,'#6a2540');x.fillStyle=g;x.beginPath();x.moveTo(a,0);x.lineTo(a+d,0);x.lineTo(a+d,L*.55);x.lineTo(a+d*.8,L*.86);x.lineTo(a+d*.68,L*.8);x.lineTo(a+d*.5,L);x.lineTo(a+d*.36,L*.84);x.lineTo(a+d*.2,L*.92);x.lineTo(a,L*.55);x.fill()}
+  x.fillStyle='#c98a2e';x.fillRect(0,0,w,Math.max(2,h*.014));
+  // crooked chandelier, half reef
+  x.save();x.translate(m+w*.015,h*.12);x.rotate(.13);x.strokeStyle='#c98a2e';x.lineWidth=Math.max(1,h*.008);x.beginPath();x.moveTo(0,-h*.2);x.lineTo(0,h*.05);x.stroke();
+  for(const [y0,R] of[[.05,.075],[.1,.12]]){x.beginPath();x.ellipse(0,h*y0,h*R,h*R*.26,0,0,7);x.stroke();for(let i=0;i<7;i++){const a=i/7*6.28,X=Math.cos(a)*h*R,Y=h*y0+Math.sin(a)*h*R*.26;x.fillStyle=i%3?'#8fd3bd':'#ffd166';x.fillRect(X-1,Y-h*.022,Math.max(1.4,h*.008),h*.02)}}
+  x.strokeStyle='#3fa7a0';for(let i=0;i<6;i++){const X=(i-2.5)*h*.042;x.beginPath();x.moveTo(X,h*.13);x.quadraticCurveTo(X+4,h*.17,X-1,h*(.18+i%3*.02));x.stroke()}
+  x.restore();
+  for(let q=0;q<3;q++){ // rows of empty seats
+    const y=h*(.86+q*.055),u=h*(.045+q*.012);for(let a=-(q%2)*u*.6;a<w;a+=u*1.25){x.fillStyle=['#122c48','#0d2038','#0a1728'][q];x.beginPath();x.moveTo(a,h);x.lineTo(a,y+u*.4);x.quadraticCurveTo(a+u*.5,y-u*.3,a+u,y+u*.4);x.lineTo(a+u,h);x.fill();x.fillStyle=['#a33443','#6a2540','#4a1e3a'][q];x.fillRect(a+u*.25,y+u*.12,u*.5,Math.max(1,u*.09))}
+  }
+  // seaweed from the floor
+  for(let i=0;i<w/9;i++){const e=(i*61%100)/100,a=e<.5?e*w*.5:w-(1-e)*w*.5,l=h*(.07+(i*29%50)/360),b=h;x.strokeStyle=['#237a86','#17506b','#3fa7a0'][i%3];x.lineWidth=1.4+i%2;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(a+5,b-l*.35,a-6,b-l*.65,a+3,b-l);x.stroke()}
+  return reduce(c,SEA);
+}
+/* slow life in the water; position is a function of time, so nothing needs storing */
+const FISH=['..###..#','.######.','#o######','.######.','..###..#'],JEL=['...####...','.########.','##########','##########','.########.','.#.#..#.#.','.#.#..#.#.','#..#...#..','#...#..#..','.#..#...#.'];
+function life(x,w,h,t,k=1){
+  if(STILL)t=0;
+  const map=(m,X,Y,c1,c2,fl)=>{for(let y=0;y<m.length;y++)for(let i=0;i<m[y].length;i++){const c=m[y][fl?m[y].length-1-i:i];if(c!=='.'){x.fillStyle=c==='o'?'#07121f':y>m.length/2?c2:c1;x.fillRect(X+i|0,Y+y|0,1,1)}}};
+  const n=Math.min(60,w*h/900*k);
+  for(let i=0;i<n;i++){const sp=9+i*7%13,X=(i*73.7)%w+Math.sin(t*1.3+i)*2,Y=h-((t*sp+i*47)%(h+12)),r=i%5===0?2:i%3===0?1:0;x.fillStyle=i%4?'#3fa7a0':'#8fd3bd';if(r===2){x.fillRect(X-1|0,Y-2|0,3,1);x.fillRect(X-1|0,Y+2|0,3,1);x.fillRect(X-2|0,Y-1|0,1,3);x.fillRect(X+2|0,Y-1|0,1,3);x.fillStyle='#d9f2e0';x.fillRect(X-1|0,Y-1|0,1,1)}else x.fillRect(X|0,Y|0,1+r,1+r)}
+  for(let i=0;i<7;i++){const X=(t*7+i*[0,13,9,24,31,20,40][i%7]*.45+i*9)%(w+60)-40;map(FISH,w-X,h*.47+i*17%23+Math.sin(t*.8+i)*2,'#8fd3bd','#3fa7a0',0)}
+  const jy=h-((t*3.2+h*.55)%(h+30)),jx=w*.77+Math.sin(t*.25)*w*.03;map(JEL,jx,jy+Math.sin(t*2)*1.5,'#ff7d66','#a33443');
+  const j2=h-((t*2.3+h*.2)%(h+30));map(JEL,w*.2+Math.sin(t*.2+2)*w*.03,j2,'#8fd3bd','#237a86');
+}
+const TILE={n:['#cfe9dc','#f4fff8','#7db3ac'],s:['#ff8a72','#ffd0bd','#b23a46'],g:['#ffd166','#fff0b8','#b87a22'],r:['#e8304a','#ff9aa0','#7a1230']};
+const slab=(x,w,h,[a,hi,lo])=>{
+  x.fillStyle='#07121f';x.fillRect(1,0,w-2,h);x.fillRect(0,1,w,h-2);
+  x.fillStyle=a;x.fillRect(2,1,w-4,h-2);x.fillRect(1,2,w-2,h-4);
+  x.fillStyle=lo;x.fillRect(2,h-4,w-4,3);x.fillRect(w-3,3,2,h-6);
+  for(let y=h*.5|0;y<h-4;y++)for(let i=3;i<w-3;i++)if((i+y)%2===0&&(y>h*.72||(y%2===0&&i%4===(y%4?1:3))))x.fillRect(i,y,1,1); // dithered shade
+  x.fillStyle=hi;x.fillRect(2,1,w-4,2);x.fillRect(1,2,2,h-6);
+};
+
+// who can install it
+if(!/Windows/.test(navigator.userAgent)){$('phone').hidden=false;$('copy').onclick=async()=>{const u='https://omribaron.github.io/ocean-tiles/';try{await navigator.clipboard.writeText(u);$('copy').textContent='הועתק!'}catch(e){$('copy').textContent=u}}}
+for(const i of document.querySelectorAll('[data-c]'))i.src=creature(i.dataset.c);
+// dithered seams between the depths
+for(const e of document.querySelectorAll('.edge')){const c=newC(4,4),x=c.getContext('2d'),{a,b}=e.dataset,k=newC(4,8),y=k.getContext('2d');for(let j=0;j<8;j++)for(let i=0;i<4;i++){y.fillStyle=BAY[(j&3)*4+(i&3)]<(j+.5)*2?b:a;y.fillRect(i,j,1,1)}e.style.background=`url(${k.toDataURL()}) 0 0/16px 32px`;e.style.height='32px';e.style.imageRendering='pixelated'}
+/* the hall behind the first screen */
+let bg=null;
+function scene(t){const c=$('scene'),r=c.getBoundingClientRect();if(r.bottom<0)return;const P=r.width<700?3:4,w=Math.ceil(r.width/P),h=Math.ceil(r.height/P);if(!bg||c.width!==w||Math.abs(c.height-h)>12){c.width=w;c.height=h;bg=hall(w,h)}const x=c.getContext('2d');x.drawImage(bg,0,0);life(x,c.width,c.height,t)}
+/* a board that plays itself */
+const PAT=[0,2,1,3,1,0,2,3,0,1,3,2,3,1,2,0],DEEP=[['#2f979a','#12405a'],['#2583a0','#0e2c52'],['#2d62a8','#141f4a'],['#4a4aa0','#150f38'],['#6e3a90','#14092a']],TW=30,TH=32,bgs={},sp={};
+const water=l=>bgs[l]||(bgs[l]=(()=>{const c=newC(120,200),x=c.getContext('2d'),[a,b]=DEEP[l],g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,120,200);x.fillStyle='#d9f2e01c';for(const [p,q] of[[20,60],[80,55]]){x.beginPath();x.moveTo(p,0);x.lineTo(p+12,0);x.lineTo(p+q,200);x.lineTo(p-q/2,200);x.fill()}const A=rgb(a),B=rgb(b),pal=[];for(let i=0;i<6;i++)pal.push('#'+A.map((v,j)=>Math.min(255,Math.round(v*1.12+(B[j]-v*1.12)*i/5)).toString(16).padStart(2,'0')).join(''));reduce(c,pal,22);x.fillStyle='#07121f66';for(let i=1;i<4;i++)x.fillRect(i*TW,0,1,200);return c})());
+const til=k=>sp[k]||(sp[k]=(()=>{const c=newC(TW,TH);slab(c.getContext('2d'),TW,TH,TILE[k]);return c})());
+function board(t){
+  const c=$('board'),x=c.getContext('2d'),v=2.6,s=t*v,LY=166;x.drawImage(water(Math.floor(t/7)%5),0,0);
+  x.fillStyle='#d9f2e02a';for(let y=-(t*22%18);y<200;y+=18)for(let i=0;i<120;i+=2)x.fillRect(i,y|0,1,1);
+  const lit=[0,0,0,0];
+  for(let n=Math.floor(s)-1;n<s+7;n++){
+    if(n<0||n%8===7)continue;const cols=n%8===4?[PAT[n%16],(PAT[n%16]+2)%4]:[PAT[n%16]],y=Math.round(LY-TH-(n-s)*TH),age=(s-n)/v;
+    for(const q of cols){
+      if(age<0){x.drawImage(til(n%8===2?'s':'n'),q*TW,y);glyph(x,'ASDF'[q],q*TW+10,y+9,2,'#07121f')}
+      else if(age<.3){if(age<.16)lit[q]=1;const l=1+age/.075|0;x.fillStyle='#cfe9dc';for(let j=0;j<TH;j++)for(let i=0;i<TW;i++)if(BAY[(j&3)*4+(i&3)]>l*4)x.fillRect(q*TW+i,y+j,1,1);x.fillStyle='#ffd166';for(let i=0;i<9;i++){const a=i*.7+n,R=8+age*60;x.fillRect(q*TW+15+Math.cos(a)*R|0,LY-14+Math.sin(a)*R-age*20|0,2,2)}}
+    }
+  }
+  x.fillStyle='#07121f';x.fillRect(0,LY-2,120,4);x.fillStyle='#ffd166';x.fillRect(0,LY-1,120,2);for(let i=0;i<120;i+=4){x.fillRect(i,LY-3,2,1);x.fillRect(i+2,LY+2,2,1)}
+  for(let i=0;i<4;i++){const on=lit[i],X=i*TW+6,Y=175+(on?2:0);x.fillStyle='#07121f';x.fillRect(X,Y-1,19,21);x.fillStyle=on?'#ffd166':'#d9f2e0';x.fillRect(X+1,Y,17,14);x.fillStyle=on?'#b87a22':'#7db3ac';x.fillRect(X+1,Y+14,17,on?2:4);glyph(x,'ASDF'[i],X+7,Y+4,1,'#07121f')}
+}
+/* sound on the right, tiles on the left */
+function wave(t){
+  const c=$('wave'),r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const w=Math.ceil(r.width/4),h=Math.ceil(r.height/4);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const x=c.getContext('2d'),m=Math.round(w*.5),H=h>>1,v=26;x.fillStyle='#07121f';x.fillRect(0,0,w,h);
+  for(let i=m+3;i<w;i+=3){const p=(i-m)/v-t,b=((p%.5)+.5)%.5,a=Math.max(.08,Math.exp(-(.5-b)*7)*(Math.floor(p*2)&1?.75:1)*(.75+.25*Math.sin(i*1.7+Math.floor(p*2)*9))),k=Math.max(1,a*H*.92|0);x.fillStyle=a>.6?'#ffd166':a>.3?'#ff7d66':'#3fa7a0';x.fillRect(i,H-k,2,k*2)}
+  const L=h/4;x.fillStyle='#10314a';for(let i=1;i<4;i++)for(let j=0;j<m;j+=4)x.fillRect(j,i*L|0,2,1);
+  for(let n=Math.floor(t*2)-1;n>t*2-m/v*2-2;n--){const X=m-(t-n/2)*v-9|0,q=PAT[((n%16)+16)%16],y=q*L+1|0,z=Math.max(5,L-2|0);if(X>m-12)continue;x.fillStyle=n&1?'#cfe9dc':'#ff8a72';x.fillRect(X,y,9,z);x.fillStyle=n&1?'#f4fff8':'#ffd0bd';x.fillRect(X,y,9,1);x.fillStyle=n&1?'#7db3ac':'#b23a46';x.fillRect(X,y+z-2,9,2)}
+  x.fillStyle='#ffd166';x.fillRect(m-1,0,2,h);for(let i=0;i<h;i+=4){x.fillRect(m-3,i,1,2);x.fillRect(m+2,i+2,1,2)}
+}
+let ls=0;
+function tick(n){const t=n/1000;if(n-ls>100){ls=n;scene(t)}board(t);wave(t);if(!STILL)requestAnimationFrame(tick)}
+if(STILL){const once=()=>{scene(0);board(3.1);wave(3.1)};once();addEventListener('resize',once);addEventListener('scroll',()=>wave(3.1),{passive:true})}else requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
