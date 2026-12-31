@@ -89,7 +89,7 @@ h1{font-size:clamp(76px,12.5vw,168px);font-weight:900;line-height:.78;direction:
   <div class="in">
     <h2>בית אופרה ששקע לקרקעית הים</h2>
     <div class="shots">
-      <figure class="shot"><div><img src="site/play.png" width="1280" height="800" alt="צילום מהמשחק: אריחים עם האותיות A S D F יורדים מעל קו צהוב, משני הצדדים יציעים שקועים"></div><figcaption>האזנה חיה, רצף של 80</figcaption></figure>
+      <figure class="shot"><div><img src="site/play.png" width="1280" height="800" alt="צילום מהמשחק: אריחים עם האותיות A S D F יורדים מעל קו צהוב, משני הצדדים יציעים שקועים"></div><figcaption>הקהל ביציעים רוקד לפי הקצב של השיר</figcaption></figure>
       <figure class="shot"><div><img src="site/menu.png" width="1280" height="800" alt="המסך הראשי של Ocean Tiles עם הכפתור האזן ושחק"></div><figcaption>המסך הראשי</figcaption></figure>
     </div>
     <ul class="list" id="list">
@@ -243,16 +243,76 @@ function hall(w,h){
   for(let i=0;i<w/9;i++){const e=(i*61%100)/100,a=e<.5?e*w*.5:w-(1-e)*w*.5,l=h*(.07+(i*29%50)/360),b=h;x.strokeStyle=['#237a86','#17506b','#3fa7a0'][i%3];x.lineWidth=1.4+i%2;x.beginPath();x.moveTo(a,b);x.bezierCurveTo(a+5,b-l*.35,a-6,b-l*.65,a+3,b-l);x.stroke()}
   return reduce(c,SEA);
 }
-/* slow life in the water; position is a function of time, so nothing needs storing */
-const FISH=['..###..#','.######.','#o######','.######.','..###..#'],JEL=['...####...','.########.','##########','##########','.########.','.#.#..#.#.','.#.#..#.#.','#..#...#..','#...#..#..','.#..#...#.'];
-function life(x,w,h,t,k=1){
-  if(STILL)t=0;
-  const map=(m,X,Y,c1,c2,fl)=>{for(let y=0;y<m.length;y++)for(let i=0;i<m[y].length;i++){const c=m[y][fl?m[y].length-1-i:i];if(c!=='.'){x.fillStyle=c==='o'?'#07121f':y>m.length/2?c2:c1;x.fillRect(X+i|0,Y+y|0,1,1)}}};
-  const n=Math.min(60,w*h/900*k);
+/* slow life in the water, and the audience: position is a function of time and beat, so nothing needs storing */
+const JEL=['...####...','.########.','##########','##########','.########.','.#.#..#.#.','.#.#..#.#.','#..#...#..','#...#..#..','.#..#...#.'];
+/* Everyone looks right. A body, B light, C dark, S second colour, w o / u v the eye, m mouth, L lamp; the first three columns are the tail. */
+const KIND={
+  clown:['.....CCC.......','....AAAAA......','C..AASAAASA....','AC.AASAAASwoA..','AACAASAAASuvAA.','AACAASAAASAAAm.','AC.BBSBBBSBBB..','C...BSBBBSB....','.....CCC.......'],
+  angel:['.....CC......','.....ACC.....','....AASC.....','....AASAC....','A..AASAASA...','AA.AASAASwoA.','AAAAASAASuvAm','AA.BASAASAB..','A..BBSBBSB...','....BSBBC....','....BSBC.....','.....CC......','.....C.......'],
+  puff:['.....C...C.....','...C.AAAA.C....','....AAAAAAA....','A..AACAAAAAA...','AA.AAAACAwoAA..','AAAACAAAAuvAA..','AA.AAAAAAAAAm..','A..SBSBSBSBS...','....BBBBBBB.C..','..C..BBBBB.....','.....C...C.....'],
+  tang:['....CCCCC......','...CAAAAAAC....','S.CAACCCAAAA...','SSAACAAACwoAA..','SSAACACCAuvAAm.','SSAAACAAAAAAA..','S.CAAAAAAAAA...','...CBBBBBBC....','....CCCCC......'],
+  angler:['........CCC....','.......C...C...','....CC.C....L..','...AAAAA....L..','A.AAAAAAAA.....','AAAACAAAwoA....','AAAAAACAuvAA...','AAACAAAAAAoWoW.','A.AAAAACoooooo.','...BBBBBBWoWoW.','....BBBBBBBB...'],
+  shark:['......C........','.....CAA.......','A...CAAAA......','AC.AAAAAAAAA...','.AAAAAAAAAwoA..','.AAAACACAAuvAA.','AC.BBBBBBBoWoW.','A...BBBBBBBB...','.....C..C......'],
+  horse:['......C.C...','.....AAAA...','....CAwoAA..','....AAuvAAAm','.....AAAA...','....CAAB....','...CAABBB...','..C.AABBB...','....AABB....','.....AAB....','..AA.AA.....','..A..AA.....','...AAA......'],
+  octo:['....AAAAAA...','...AABAAAAA..','..AABAAAAAAA.','..AAAAwoAwoA.','..AAAAuvAuvA.','..AAAAAAmmAA.','...AAAAAAAA..','..ACACACACA..','.AC.AC.AC.AC.','.A..A..A...A.'],
+  crab:['CA.........AC','A.A.......A.A','AAA.wo.wo.AAA','.A..uv.uv..A.','.AA.A...A.AA.','..AAAAAAAAA..','..ABAAAAABA..','..AAAmmmAAA..','.C.AAAAAAA.C.','C..C.C.C.C..C'],
+};
+const COL=[['#ff8a4a','#ffc27a','#b8442a','#f4fff8'],['#ffd166','#fff0b8','#b87a22','#4a4aa0'],['#ff6fa8','#ffc2da','#a33475','#fff0b8'],['#4aa8ff','#a8dcff','#1f4fa0','#ffd166'],['#a97bff','#dcc6ff','#5a35a8','#8fe3cd'],['#7be06a','#d2ffb8','#2f8a4a','#fff0b8'],['#ff5a5f','#ffb0a0','#93243c','#ffd166'],['#35d6c4','#c4fff0','#147a80','#ff7d66'],['#8fa6c4','#e4eefa','#47597c','#ffd166']];
+/* who may wear what */
+const WHO=[['clown',0],['tang',3],['puff',1],['octo',4],['angel',2],['shark',8],['crab',6],['horse',5],['clown',7],['angler',4],['angel',1],['puff',5],['octo',2],['tang',1],['horse',0],['crab',7],['clown',2],['angel',3],['shark',3],['octo',6]];
+const baked={};
+/* one drawing: tail up or down, leaning by a few pixels, eyes happy or open, mouth open or closed */
+function swimmer(k,c,tail,lean,joy,flip){
+  const id=k+c+tail+lean+joy+flip;if(baked[id])return baked[id];
+  const M=KIND[k],[A,B,C,S]=COL[c],w=M[0].length,h=M.length,cv=newC(w,h+8),x=cv.getContext('2d'),arms=k==='crab'||k==='octo';
+  const on=(i,y)=>M[y]&&M[y][i]&&M[y][i]!=='.',at=(i,y)=>4+y+(arms?((i<3||i>w-4)&&(k==='crab'?y<5:y>7)?(tail?-1:1):0):i<3&&k!=='horse'?(tail?-1:1):0)+Math.round(lean*(i-w/2)/(w/2));
+  const put=(i,y,q)=>{x.fillStyle=q;x.fillRect(flip?w-1-i:i,y,1,1)};
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(on(i,y))for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]])if(!on(i+a,y+b)&&i+a>=0&&i+a<w)put(i+a,at(i,y)+b,'#07121f');
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(on(i,y)){
+    const q=M[y][i];
+    put(i,at(i,y),q==='A'?A:q==='B'?B:q==='C'?C:q==='S'?S:q==='W'?'#f4fff8':q==='L'?(tail?'#fff0b8':'#ffd166'):q==='o'&&joy&&M[y][i-1]==='w'?'#07121f':q==='o'?'#07121f':q==='w'?(joy?'#07121f':'#f4fff8'):q==='u'?(joy?A:'#f4fff8'):q==='v'?(joy?A:'#07121f'):joy?'#07121f':C);
+  }
+  return baked[id]=cv;
+}
+/* g.b: position in beats, g.fun: 0 calm to 1 wild, g.on: there is music */
+function dancer(x,n,X,Y,g,flip,wave){
+  const [k,c]=WHO[n%WHO.length],b=g.b,fun=g.fun,hop=Math.abs(Math.sin(Math.PI*b)),side=Math.sin(Math.PI*b),bar=Math.floor(b/8+n*.37)&3,odd=Math.floor(b)&1;
+  let dy=0,dx=0,lean=0;
+  if(!g.on){dy=Math.round(Math.sin(b*1.6+n)*1.2)}
+  else if((n+bar)%4===0){dy=-Math.round(hop*(2+fun*4))}                       // jumps, landing on the beat
+  else if((n+bar)%4===1){dx=Math.round(side*2);lean=Math.round(side*(1+fun))}  // sways, one side for each beat
+  else if((n+bar)%4===2){dy=Math.round((1-hop)*(1+fun*2))-1;lean=odd?1:-1}     // nods down on the beat
+  else{const q=Math.abs(Math.sin(Math.PI*b*2));dy=-Math.round(q*(1+fun*1.5));if(fun>.5&&(b/4|0)%2)flip=odd?1:0} // double time, turning around when it gets wild
+  if(g.on&&wave!=null)dy-=Math.round(wave*5);
+  const joy=g.on&&(wave>.3||(fun>.45&&(Math.floor(b/2)+n)%3!==0))?1:0,s=swimmer(k,c,g.on?odd:Math.floor(b*.8+n*.3)&1,lean,joy,flip?1:0);
+  x.drawImage(s,Math.round(X-s.width/2)+dx,Math.round(Y-s.height+4)+dy);
+}
+const IDLE={b:0,fun:0,on:false};
+function life(x,w,h,t,g){
+  if(!g){g=IDLE;g.b=t*.9}
+  if(STILL)t=g.b=0;
+  const map=(m,X,Y,c1,c2)=>{for(let y=0;y<m.length;y++)for(let i=0;i<m[y].length;i++)if(m[y][i]!=='.'){x.fillStyle=y>m.length/2?c2:c1;x.fillRect(X+i|0,Y+y|0,1,1)}};
+  const n=Math.min(60,w*h/900);
   for(let i=0;i<n;i++){const sp=9+i*7%13,X=(i*73.7)%w+Math.sin(t*1.3+i)*2,Y=h-((t*sp+i*47)%(h+12)),r=i%5===0?2:i%3===0?1:0;x.fillStyle=i%4?'#3fa7a0':'#8fd3bd';if(r===2){x.fillRect(X-1|0,Y-2|0,3,1);x.fillRect(X-1|0,Y+2|0,3,1);x.fillRect(X-2|0,Y-1|0,1,3);x.fillRect(X+2|0,Y-1|0,1,3);x.fillStyle='#d9f2e0';x.fillRect(X-1|0,Y-1|0,1,1)}else x.fillRect(X|0,Y|0,1+r,1+r)}
-  for(let i=0;i<7;i++){const X=(t*7+i*[0,13,9,24,31,20,40][i%7]*.45+i*9)%(w+60)-40;map(FISH,w-X,h*.47+i*17%23+Math.sin(t*.8+i)*2,'#8fd3bd','#3fa7a0',0)}
-  const jy=h-((t*3.2+h*.55)%(h+30)),jx=w*.77+Math.sin(t*.25)*w*.03;map(JEL,jx,jy+Math.sin(t*2)*1.5,'#ff7d66','#a33443');
-  const j2=h-((t*2.3+h*.2)%(h+30));map(JEL,w*.2+Math.sin(t*.2+2)*w*.03,j2,'#8fd3bd','#237a86');
+  // a line of dancers crossing the hall
+  for(let i=0;i<7;i++){const X=w+30-(t*8+i*19)%(w+190),q={...g,b:g.b-i*.12};if(X>-20&&X<w+20)dancer(x,i*3+1,X,h*.53+Math.sin(t*.8+i*.9)*3,q,1)}
+  const pump=g.on?Math.abs(Math.sin(Math.PI*g.b))*3:Math.sin(t*2)*1.5,jy=h-((t*3.2+h*.55)%(h+30)),jx=w*.77+Math.sin(t*.25)*w*.03;map(JEL,jx,jy-pump,'#ff7d66','#a33443');
+  map(JEL,w*.2+Math.sin(t*.2+2)*w*.03,h-((t*2.3+h*.2)%(h+30))-pump,'#8fd3bd','#237a86');
+  // the audience in the balconies; every 32 beats a wave runs through the hall
+  const sw=Math.max(w*.2,Math.min(w*.27,h*.5)),k=Math.max(1,Math.floor(sw*.92/17)),run=g.on?(g.b%32)/5*1.4-.2:-9;
+  for(let i=1;i<4;i++)for(let sd=0;sd<2;sd++){
+    const Y=h*(.23+i*.215);x.save();x.beginPath();x.rect(sd?w-sw-8:0,0,sw+8,Math.round(Y));x.clip();
+    for(let j=0;j<k;j++){
+      const a=sw*.9*(j+.5)/k+(i%2?1.5:-1.5),X=sd?w-a:a,id=((i-1)*2+sd)*k+j,d=Math.abs(X/w-run),wave=d<.14?1-d/.14:0;
+      dancer(x,id,X,Y+(id%2)-(KIND[WHO[id%WHO.length][0]].length<10?2:0),{b:g.b+(id%5-2)*.025,fun:g.fun,on:g.on},sd,wave);
+    }
+    x.restore();
+    if(g.on)for(let j=0;j<2;j++){ // notes float up from the singers
+      const z=g.b/6+i*.31+sd*.5+j*.53,f=z-Math.floor(z),m=Math.floor(z);if((m*7+i*3+j+sd)%3&&g.fun<.6)continue;
+      const X=Math.round((sd?w-sw*.9:0)+sw*.9*(((m*37+i*17+j*53)%90+5)/100)+Math.sin(f*9)*2),y=Math.round(Y-15-f*16);if(f>.9)continue;
+      x.fillStyle='#07121f';x.fillRect(X-1,y+3,5,4);x.fillRect(X+1,y-2,4,6);x.fillStyle=['#ffd166','#ff9ec4','#8fe3cd'][(m+j)%3];x.fillRect(X,y+4,2,2);x.fillRect(X+2,y-1,1,6);x.fillRect(X+3,y,1,2);
+    }
+  }
 }
 const TILE={n:['#cfe9dc','#f4fff8','#7db3ac'],g:['#ffd166','#fff0b8','#b87a22'],r:['#e8304a','#ff9aa0','#7a1230']};
 const slab=(x,w,h,[a,hi,lo])=>{
@@ -270,7 +330,7 @@ for(const i of document.querySelectorAll('[data-c]'))i.src=creature(i.dataset.c)
 for(const e of document.querySelectorAll('.edge')){const c=newC(4,4),x=c.getContext('2d'),{a,b}=e.dataset,k=newC(4,8),y=k.getContext('2d');for(let j=0;j<8;j++)for(let i=0;i<4;i++){y.fillStyle=BAY[(j&3)*4+(i&3)]<(j+.5)*2?b:a;y.fillRect(i,j,1,1)}e.style.background=`url(${k.toDataURL()}) 0 0/16px 32px`;e.style.height='32px';e.style.imageRendering='pixelated'}
 /* the hall behind the first screen */
 let bg=null;
-function scene(t){const c=$('scene'),r=c.getBoundingClientRect();if(r.bottom<0)return;const P=r.width<700?3:4,w=Math.ceil(r.width/P),h=Math.ceil(r.height/P);if(!bg||c.width!==w||Math.abs(c.height-h)>12){c.width=w;c.height=h;bg=hall(w,h)}const x=c.getContext('2d');x.drawImage(bg,0,0);life(x,c.width,c.height,t)}
+function scene(t){const c=$('scene'),r=c.getBoundingClientRect();if(r.bottom<0)return;const P=r.width<700?3:4,w=Math.ceil(r.width/P),h=Math.ceil(r.height/P);if(!bg||c.width!==w||Math.abs(c.height-h)>12){c.width=w;c.height=h;bg=hall(w,h)}const x=c.getContext('2d');x.drawImage(bg,0,0);life(x,c.width,c.height,t,STILL?null:{b:t*1.3,fun:.65,on:true})}
 /* a board that plays itself */
 const PAT=[0,2,1,3,1,0,2,3,0,1,3,2,3,1,2,0],DEEP=[['#2f979a','#12405a'],['#2583a0','#0e2c52'],['#2d62a8','#141f4a'],['#4a4aa0','#150f38'],['#6e3a90','#14092a']],TW=30,TH=32,bgs={},sp={};
 const water=l=>bgs[l]||(bgs[l]=(()=>{const c=newC(120,200),x=c.getContext('2d'),[a,b]=DEEP[l],g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,120,200);x.fillStyle='#d9f2e01c';for(const [p,q] of[[20,60],[80,55]]){x.beginPath();x.moveTo(p,0);x.lineTo(p+12,0);x.lineTo(p+q,200);x.lineTo(p-q/2,200);x.fill()}const A=rgb(a),B=rgb(b),pal=[];for(let i=0;i<6;i++)pal.push('#'+A.map((v,j)=>Math.min(255,Math.round(v*1.12+(B[j]-v*1.12)*i/5)).toString(16).padStart(2,'0')).join(''));reduce(c,pal,22);x.fillStyle='#07121f66';for(let i=1;i<4;i++)x.fillRect(i*TW,0,1,200);return c})());
@@ -299,7 +359,7 @@ function wave(t){
   x.fillStyle='#ffd166';x.fillRect(m-1,0,2,h);for(let i=0;i<h;i+=4){x.fillRect(m-3,i,1,2);x.fillRect(m+2,i+2,1,2)}
 }
 let ls=0;
-function tick(n){const t=n/1000;if(n-ls>100){ls=n;scene(t)}board(t);wave(t);if(!STILL)requestAnimationFrame(tick)}
+function tick(n){const t=n/1000;if(n-ls>31){ls=n;scene(t)}board(t);wave(t);if(!STILL)requestAnimationFrame(tick)}
 if(STILL){const once=()=>{scene(0);board(3.1);wave(3.1)};once();addEventListener('resize',once);addEventListener('scroll',()=>wave(3.1),{passive:true})}else requestAnimationFrame(tick);
 }
 </script>
