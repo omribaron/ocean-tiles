@@ -42,13 +42,14 @@ h1{font-size:clamp(76px,12.5vw,168px);font-weight:900;line-height:.78;direction:
 .board{justify-self:center;width:min(360px,100%);box-shadow:0 0 0 4px var(--bg),0 0 0 8px #c98a2e,0 0 0 12px var(--bg)}
 #board{display:block;width:100%;aspect-ratio:120/200}
 @media(max-width:760px){.hero .in{grid-template-columns:1fr;gap:36px;padding-top:120px;text-align:center;justify-items:center}h1{text-align:center}.board{width:min(300px,84%)}#phone{margin-inline:auto}}
+.lead span{background:#07121fd9;padding:2px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 </style>
 <header class="hero">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="in">
     <div>
       <h1 lang="en">Ocean Tiles</h1>
-      <p class="lead">שימו שיר, והמשחק מקשיב לו והופך אותו לאריחים בזמן שהוא מתנגן</p>
+      <p class="lead"><span>שימו שיר, והמשחק מקשיב לו והופך אותו לאריחים בזמן שהוא מתנגן</span></p>
       <a class="get px" data-get href="https://github.com/omribaron/ocean-tiles/releases/latest/download/OceanTilesSetup.exe">הורידו ל-Windows<small>חינם, 105 מגה, Windows 10 ומעלה</small></a>
       <div id="phone" hidden>המשחק מותקן רק במחשב Windows. שמרו את הקישור ופתחו אותו שם.<button id="copy" class="px">העתקת קישור</button></div>
     </div>
