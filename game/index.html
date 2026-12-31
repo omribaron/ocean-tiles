@@ -62,6 +62,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
 .seg [aria-pressed=true]{background:var(--ivory);color:var(--bg);box-shadow:inset 0 -4px 0 #7db3ac}
 #calm{flex:1 1 170px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--deep);padding:0 14px;font-size:21px}
 #calm[aria-pressed=true] b{color:var(--sun)}
+#live{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:14px max(16px,calc(50vw - 340px));background:#17506b;box-shadow:inset 0 4px 0 #237a86,inset 0 -4px 0 #0b1e33}
+#live[hidden]{display:none}#live:hover{background:#237a86}
+#live strong{display:block;font-size:28px;line-height:1.1}#live span{font-size:19px;color:var(--ivory)}
+#live i{flex:none;width:52px;height:44px;margin-inline-start:auto;background:linear-gradient(var(--sun),var(--sun)) 0 60%/8px 16px no-repeat,linear-gradient(var(--sun),var(--sun)) 14px 50%/8px 36px no-repeat,linear-gradient(var(--hot),var(--hot)) 28px 50%/8px 24px no-repeat,linear-gradient(var(--sun),var(--sun)) 42px 60%/8px 12px no-repeat}
 #add{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 16px;background:var(--bg);cursor:pointer}
 #add:focus-within{outline:4px solid var(--sun);outline-offset:-4px}
 #add strong{display:block;font-size:26px;line-height:1.1}#add span{font-size:19px;color:#a9dccb}
@@ -81,6 +85,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
     <div class="seg" role="group" aria-label="רמת קושי"><button data-lv="0">רגיל</button><button data-lv="1">קשה</button><button data-lv="3">כמעט מטורף</button><button data-lv="2">מטורף</button></div>
     <button id="calm"><span>הקלה לעיניים</span><b></b></button>
   </div>
+  <button id="live" hidden><div><strong>שחק עם מה שמתנגן במחשב</strong><span id="livemsg" role="status">ספוטיפיי, יוטיוב, כל דבר. המשחק רק מקשיב, הוא לא מקליט.</span></div><i></i></button>
   <label id="add"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac"><div><strong>הוסף שיר מהמחשב</strong><span id="addmsg" role="status">קובץ MP3 או M4A. השיר נשאר רק במחשב שלך.</span></div><i></i></label>
   <section id="songs" aria-label="שירים"></section>
   <p class="tip" id="appver" style="text-align:center"></p>
@@ -99,6 +104,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
 #stars{height:28px;margin-top:8px}
 #stars svg{width:27px;height:27px;margin:0 3px;shape-rendering:crispEdges}
 #go{position:absolute;inset:auto 12px 4%;text-align:center;font-size:24px;font-weight:700;pointer-events:none;text-shadow:2px 2px 0 var(--bg)}
+#sync{position:absolute;top:72px;left:12px;width:84px;display:flex;flex-direction:column;gap:4px;text-align:center;font-size:19px;background:var(--bg);padding:4px}#sync[hidden]{display:none}#sync button{background:#17506b;min-height:36px;font-size:19px;font-weight:700}#sync b{direction:ltr;color:var(--sun)}
 #pause{position:absolute;top:12px;left:12px;width:48px;height:48px;background:var(--bg);box-shadow:inset 0 0 0 4px #17506b;display:flex;gap:8px;align-items:center;justify-content:center}
 #pause::before,#pause::after{content:"";width:4px;height:16px;background:var(--ivory)}
 #panel{position:absolute;inset:0;background:#07121fd1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
@@ -117,6 +123,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
     <label id="pad"><canvas id="cv" class="px" aria-label="לוח המשחק"></canvas></label>
     <div id="hud"><div id="score">0</div><div id="stars"></div></div>
     <div id="go" hidden></div>
+    <div id="sync" hidden><button id="cal">כוונון</button><b id="syncv"></b><button id="early">הקדם</button><button id="lateb">עכב</button></div>
     <button id="pause" aria-label="השהה"></button>
     <div id="load" hidden><span id="loadmsg"></span><i id="bar"></i></div>
     <div id="panel" hidden>
@@ -456,6 +463,168 @@ function follow(dt){
   const d=1+G.L*s.rows+p*s.v-G.scroll;G.scroll+=Math.abs(d)>1.5?d:d*.12;
 }
 
+/* ---------- Live listening ----------
+   Hears the computer's sound as it plays and lays tiles ahead of it. Nothing is recorded: each moment is reduced to
+   "how strong was the hit" and "how bright was it", and the sound itself is dropped.
+   The future cannot be heard, so it is predicted: find the beat, then expect what happened 1, 2 or 4 bars ago to happen again. */
+function liveEngine(sr,lv){
+  const N=2048,hop=512,fr=sr/hop,MAX=fr*1500|0,win=new Float32Array(N),rev=new Uint16Array(N),co=new Float32Array(N/2),si=new Float32Array(N/2),buf=new Float32Array(N),re=new Float32Array(N),im=new Float32Array(N),ring=new Float32Array(N);
+  for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(2*Math.PI*i/N);let r=0;for(let j=0;j<11;j++)r|=(i>>j&1)<<(10-j);rev[i]=r}
+  for(let i=0;i<N/2;i++){co[i]=Math.cos(2*Math.PI*i/N);si[i]=-Math.sin(2*Math.PI*i/N)}
+  const NB=20,edge=[];for(let i=0;i<=NB;i++)edge.push(Math.round(40*(9000/40)**(i/NB)/sr*N));for(let i=1;i<=NB;i++)edge[i]=Math.max(edge[i],edge[i-1]+1);
+  const o=new Float32Array(MAX),raw=new Float32Array(MAX),en=new Float32Array(MAX),br=new Float32Array(MAX),p1=new Float32Array(NB),p2=new Float32Array(NB);
+  const V=[4.2,5.4,6.9,6.2][lv],GAP=.985/V,THR=[.95,.5,.3,.4][lv];
+  let n=0,t0=null,fill=0,mean=0,sd=1,quiet=0,start=0,P=0,ph=0,conf=0,last=-1,next=0,lagW=null,run=0,pc=-1,pb=-1,lastDbl=-9,held=null,done=0,eav=0;
+  const PAT=[[0,2,1,3],[3,2,1,0],[0,3,1,2],[0,1,2,3],[1,3,0,2],[3,1,2,0]];
+  const T=f=>t0+(f*hop+N/2)/sr,F=t=>((t-t0)*sr-N/2)/hop;
+  const reset=()=>{start=n;held=null;P=0;conf=0;lagW=null;mean=0;sd=1};
+  function frame(){
+    for(let i=0;i<N;i++){re[rev[i]]=buf[i]*win[i];im[i]=0}
+    for(let h=1,st=N/2;h<N;h*=2,st/=2)for(let i=0;i<N;i+=2*h)for(let j=0;j<h;j++){const a=i+j,q=a+h,wr=co[j*st],wi=si[j*st],tr=re[q]*wr-im[q]*wi,ti=re[q]*wi+im[q]*wr;re[q]=re[a]-tr;im[q]=im[a]-ti;re[a]+=tr;im[a]+=ti}
+    let fl=0,tot=0,hi=0;
+    for(let q=0;q<NB;q++){let m=0;for(let i=edge[q];i<edge[q+1];i++)m+=Math.hypot(re[i],im[i]);tot+=m;const l=Math.log1p(m),d=Math.max(0,l-p2[q]);fl+=d*(q<6?1.6:1);hi+=d*q;p2[q]=p1[q];p1[q]=l}
+    if(n>=MAX-2){const k=MAX>>1;for(const a of[o,raw,en,br])a.copyWithin(0,k,n);n-=k;start=Math.max(0,start-k);t0+=k*hop/sr;ph-=k;if(next)next-=k} // very long session: keep the newer half
+    raw[n]=fl;en[n]=tot;br[n]=fl?hi/fl:0;
+    // slow average and spread, from the past only
+    const a=Math.min(.02,1/(n-start+1)*3);mean+=(fl-mean)*Math.max(.012,a);const x=Math.max(0,fl-mean*1.05);sd+=(x*x-sd)*Math.max(.004,a);o[n]=Math.min(5,x/Math.sqrt(sd+1e-6));
+    eav+=(tot-eav)*(tot>eav?.02:.0015);if(tot<Math.max(1.5,eav*.03)){o[n]=0;if(++quiet>fr*.9&&n-start>fr)reset()}else quiet=0;
+    n++;
+  }
+  /* beat length and position from the last seconds */
+  function track(){
+    const len=Math.min(n-start,fr*12|0),a=n-len;if(len<fr*3.5||quiet)return;
+    const ac=l=>{const L=l|0,w=l-L;let s=0;for(let i=a+L+1;i<n;i++)s+=o[i]*(o[i-L]*(1-w)+o[i-L-1]*w);return s/(len-L)};
+    let bp=0,bv=0,sum=0,c=0;
+    for(let l=fr*60/185;l<=fr*60/62;l+=.5){let v=ac(l)+(l*2<len*.7?.7*ac(l*2):0)+(l*4<len*.7?.6*ac(l*4):0);v*=Math.exp(-.5*(Math.log2(60*fr/l/108)/.8)**2);if(P&&Math.abs(l/P-1)<.03)v*=1.25;sum+=v;c++;if(v>bv){bv=v;bp=l}}
+    if(!bp)return;
+    // fine search: which spacing and offset collect the most hits
+    let best=-1,p=bp,f0=0;
+    for(let l=bp*.975;l<=bp*1.025;l+=bp*.0025)for(let q=0;q<l;q+=1){let s=0,w=1;for(let x=n-1-q;x>a+1;x-=l){const i=x|0;s+=w*Math.max(o[i],o[i-1]*.8,(o[i+1]||0)*.8);w*=.97}if(s>best){best=s;p=l;f0=n-1-q}}
+    const nc=bv/(sum/c+1e-6);
+    if(P&&Math.abs(p/P-1)<.03){const g=Math.round((f0-ph)/P),e=f0-(ph+g*P);P+=(p-P)*.25;ph+=g*P+(Math.abs(e)<P*.2?e*.35:e)}else{P=p;ph=f0;next=0}
+    conf=nc;
+    // how well does the music repeat after 1, 2, 4 and 8 bars' worth of beats
+    lagW=[4,8,16,32].map(k=>{const L=Math.round(k*P),m=Math.min(n-start-L,fr*8|0);if(m<fr*1.2)return[k,0];let xy=0,xx=0,yy=0;for(let i=n-m;i<n;i++){const u=o[i]+(o[i-1]||0),v=o[i-L]+(o[i-L-1]||0)*.5+(o[i-L+1]||0)*.5;xy+=u*v;xx+=u*u;yy+=v*v}return[k,Math.max(0,xy/Math.sqrt(xx*yy+1e-6)-.15)**2]});
+    if(!lagW.some(x=>x[1]>0))lagW[0][1]=.01;
+  }
+  const near=(a,f)=>{let m=0;for(let i=Math.max(start,Math.round(f-3));i<=f+3&&i<n;i++)m=Math.max(m,a[i]);return m};
+  /* expected strength of the moment at frame f */
+  function expect(f){
+    let s=0,w=0,b=0;
+    for(const [k,q] of lagW)for(let j=1;j<=2;j++){const x=f-k*j*P;if(q&&x>start+2&&x<n-1){const z=q/j,v=near(o,x);s+=v*z;w+=z;const i=Math.round(x);b+=(v>.3?br[i]:9)*z}}
+    return w?[s/w,b/w]:[0,9];
+  }
+  return{V,get P(){return P},get bpm(){return P?60*fr/P:0},get time(){return n?T(n-1):0},get heard(){return(n-start)/fr},get silent(){return quiet>fr*.3},cut(){next=0;held=null;last=Math.min(last,T(n))},beatNear(t){return P&&lagW?T(ph+Math.round((F(t)-ph)/P)*P):null},get beat(){return P*hop/sr},o,F,
+    push(x,t){ // x: mono samples, t: clock time of the first one
+      if(t0==null)t0=t;
+      for(let i=0;i<x.length;i++){ring[fill++]=x[i];if(fill===N){buf.set(ring);frame();ring.copyWithin(0,hop);fill=N-hop}}
+      done+=x.length/sr;if(done>.4){done=0;track()}
+    },
+    /* new tiles up to clock time `until`; each is {t,len,col,two} with len in rows */
+    plan(until){
+      const out=[];if(!P||!lagW||quiet>fr*.1||(n-start)/fr<4.5)return out;
+      const sub=60*fr/P<132?4:2,st=P/sub,lim=F(until);
+      if(!next||next<n+fr*.25)next=ph+Math.ceil((n+fr*.45-ph)/P)*P;
+      else next=ph+Math.round((next-ph)/P)*P;
+      let ref=0,c=0;for(let i=Math.max(start,n-(fr*8|0));i<n-6;i+=Math.max(3,st|0)){ref+=near(o,i);c++}ref=ref/c||1;
+      while(next+P<lim){
+        const S=[];for(let j=0;j<sub;j++){const f=next+j*st,[s,b]=expect(f);S.push({t:T(f),w:s/ref*(j===0?1.3:j*2===sub?1.08:.8),b,j})}
+        next+=P;
+        // strongest first, keeping one row between tiles
+        const pick=[];for(const c of [...S].sort((a,b)=>b.w-a.w))if((c.w>THR||(c.j===0&&c.w>THR*.5))&&c.t-last>GAP&&pick.every(p=>Math.abs(p.t-c.t)>GAP))pick.push(c);
+        pick.sort((a,b)=>a.t-b.t);
+        for(const c of pick){
+          let want=PAT[Math.floor(run/16)%6][run%4];run++;
+          if(pb>=0)want+=Math.max(-1.2,Math.min(1.2,(c.b-pb)*.35)); // brighter sounds lean right
+          const free=[0,1,2,3].filter(x=>x!==pc);let col=free[0];for(const x of free)if(Math.abs(x-want)<Math.abs(col-want))col=x;
+          const dbl=c.j===0&&c.w>1.9&&c.t-lastDbl>[4,2.2,1.1,1.5][lv];if(dbl)lastDbl=c.t;
+          const t={t:c.t,len:1,col,two:dbl?(col+2)%4:-1};if(held){const g=(c.t-held.t)*V;if(held.two<0&&g>=2.7)held.len=Math.min(4,Math.floor(g*2-.6)/2);out.push(held)}held=t;last=c.t;pc=dbl?-1:col;pb=c.b;
+        }
+      }
+      return out;
+    }};
+}
+
+/* The app hands over the computer's sound as a stream; the browser version has no access to it, so the button stays hidden there. */
+let LV=null;
+const WORK=`registerProcessor('ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0],l=c[0]?c[0].length:128;if(!this.n)this.t=currentTime;for(let k=0;k<l;k++)this.b[this.n++]=c[0]?(c[0][k]+(c[1]||c[0])[k])/2:0;if(this.n>=1024){this.port.postMessage([this.b,this.t]);this.n=0}return true}})`;
+function stopLive(){if(!LV)return;const l=LV;LV=null;l.stream.getTracks().forEach(t=>t.stop());try{l.src.disconnect();l.node.port.onmessage=null;l.node.disconnect()}catch(e){}$('sync').hidden=true}
+async function live(given){
+  const say=t=>$('livemsg').textContent=t;
+  try{
+    const stream=given||await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    stream.getVideoTracks().forEach(t=>{t.stop();stream.removeTrack(t)}); // only the sound is needed
+    if(!stream.getAudioTracks().length)throw Error('no audio');
+    audio();stopSong();stopLive();
+    if(!ac.earReady){const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);ac.earReady=true}
+    const E=liveEngine(ac.sampleRate,set.lv),src=ac.createMediaStreamSource(stream),node=new AudioWorkletNode(ac,'ear',{numberOfOutputs:1}),z=ac.createGain();
+    z.gain.value=0;src.connect(node);node.connect(z);z.connect(ac.destination);
+    LV={stream,src,node,E,out:ac.destination};if(!set.man)ping();
+    $('menu').hidden=true;$('game').hidden=false;$('panel').hidden=true;$('pause').hidden=false;$('load').hidden=true;$('sync').hidden=false;size();showSync();
+    const g=G={song:{id:'live',live:1,name:'האזנה למחשב',v:E.V},st:'play',T0:ac.currentTime,scroll:1,v:E.V,lap:0,tiles:[],score:0,hits:0,combo:0,top:0,stars:0,fx:[],over:0,flash:0,bad:null,msg:''};
+    node.port.onmessage=({data:[x,t]})=>{
+      if(G!==g||!LV)return;E.push(x,t);if(LV.ear)hearPing(x,t);
+      if(E.silent&&!g.cut){g.cut=true;E.cut();g.tiles=g.tiles.filter(q=>q.hit||q.s<g.scroll+1.1)} // the music stopped: drop what was planned for it
+      if(!E.silent)g.cut=false;
+      if(g.cal){E.plan(ac.currentTime+2.6);return}
+      for(const q of E.plan(ac.currentTime+2.6))for(const col of q.two>=0?[q.col,q.two]:[q.col])g.tiles.push({s:2+(q.t-g.T0)*E.V,len:q.len,col,n:[]});
+    };
+    stream.getAudioTracks()[0].onended=()=>{if(G===g&&g.st==='play')endLive()};
+    hud();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  }catch(e){stopLive();if(!G)say('לא הצלחתי להקשיב למחשב. ודא שאתה ב־Windows 10 ומעלה ונסה שוב. ('+(e&&e.message||e)+')')}
+}
+function liveTick(dt,now){
+  const want=1+(ac.currentTime+set.off/1000-G.T0)*G.v,d=want-G.scroll;G.scroll+=G.v*dt;G.scroll+=Math.abs(d)>1.5?want-G.scroll:(want-G.scroll)*.15;
+  for(const t of G.tiles)if(!t.hit&&t.s+1.05<G.scroll){t.hit=t.miss=true;t.fe=0;t.at=now;G.combo=0} // the song goes on, so a miss only ends the streak
+  G.tiles=G.tiles.filter(t=>t.s+t.len>G.scroll-2);
+  const E=LV&&LV.E;if(G.cal){G.msg=E&&E.beat&&!E.silent?`לחץ רווח בכל פעימה שאתה שומע ${G.cal.length}/10`:'הפעל שיר עם קצב ברור, ועוד רגע מתחילים';return}
+  if(G.calMsg&&now-G.calAt<2500){G.msg=G.calMsg;return}
+  if(E)G.msg=G.tiles.length?(G.combo>4?'רצף '+G.combo:''):E.silent||!E.time?'הפעל שיר בספוטיפיי, ביוטיוב או בכל תוכנה':'מקשיב לקצב…';
+}
+function endLive(){
+  const k=bk('live'),b=best[k]||{p:0,s:0},rec=G.score>b.p;best[k]={p:Math.max(b.p,G.score),s:Math.max(b.s,G.stars)};save();
+  stopLive();G.st='paused';panel(rec?'שיא חדש!':'סוף ההאזנה',`הרצף הכי ארוך: ${G.top}. השיא שלך: ${best[k].p}`,null);$('pause').hidden=true;
+}
+/* Automatic timing. The game plays five very short, very high chirps and listens for them in the captured sound.
+   Round trip minus the output delay = how far the captured sound lags behind what the ears hear. */
+const chirp=sr=>{const n=sr*.06|0,x=new Float32Array(n);for(let i=0;i<n;i++){const t=i/sr;x[i]=Math.sin(2*Math.PI*(12500*t+.5*4000/.06*t*t))*Math.sin(Math.PI*i/n)**2}return x};
+function ping(){
+  const sr=ac.sampleRate,c=chirp(sr),b=ac.createBuffer(1,c.length,sr),at=[],g=ac.createGain();b.getChannelData(0).set(c);g.gain.value=.09;g.connect(LV.out);
+  for(let i=0;i<5;i++){const s=ac.createBufferSource();s.buffer=b;s.connect(g);const t=ac.currentTime+.5+i*.27;s.start(t);at.push(t)}
+  LV.ear={c,at,x:new Float32Array(sr*3.2|0),n:0,t0:null};
+}
+function hearPing(x,t){
+  const e=LV.ear,sr=ac.sampleRate;if(e.t0==null)e.t0=t;
+  const p=Math.round((t-e.t0)*sr);if(p+x.length<e.x.length)e.x.set(x,p);
+  if(t<e.at[4]+.62)return;
+  LV.ear=null;
+  // add up the match of all five chirps for every possible delay
+  const m=sr*.5|0,sc=new Float32Array(m);
+  for(const a of e.at){const o=Math.round((a-e.t0)*sr);if(o<0)continue;for(let d=0;d<m;d++){let u=0;for(let i=0;i<e.c.length;i+=1)u+=e.c[i]*(e.x[o+d+i]||0);sc[d]+=u}}
+  let k=0,sum=0;for(let d=0;d<m;d++){const v=Math.abs(sc[d]);sum+=v;if(v>Math.abs(sc[k]))k=d}
+  LV.match=Math.abs(sc[k])/(sum/m+1e-9);
+  if(LV.match<9)return; // not heard clearly: keep the last value, the player can tune by ear
+  LV.trip=k/sr*1000;setOff(Math.round(LV.trip-(ac.outputLatency||0)*1000+10));
+}
+/* Timing by ear: tap along with the beat, compare with where the beat was found */
+function calStart(){if(!G||!G.song.live||G.st!=='play')return;G.cal=[];G.calBad=0;G.tiles=[];G.combo=0;$('cal').blur()}
+function calTap(ts){
+  const E=LV.E,t=ac.currentTime-(performance.now()-ts)/1000,b=E.beatNear(t);if(b==null)return;
+  G.cal.push(b-t);if(G.cal.length<10)return;
+  const fit=P=>{let x=0,y=0;const c=G.cal.slice(2);for(const v of c){x+=Math.cos(v/P*2*Math.PI);y+=Math.sin(v/P*2*Math.PI)}return[Math.hypot(x,y)/c.length,Math.atan2(y,x)/2/Math.PI*P]};
+  let P=E.beat,[q,v]=fit(P);if(q<.75){const h=fit(P/2);if(h[0]>q){P/=2;[q,v]=h}}
+  G.cal=null;G.scroll=1+(ac.currentTime+set.off/1000-G.T0)*G.v;E.cut();
+  if(q<.7){G.calMsg='לא יצא אחיד. לחץ כוונון ונסה שוב'}
+  else{v-=.015;while(v>.04+P/2)v-=P;while(v<.04-P/2)v+=P;set.man=true;setOff(Math.round(v*1000));G.calMsg='מכוון!'}
+  G.calAt=performance.now();
+}
+function setOff(v){set.off=Math.max(-300,Math.min(450,v));try{localStorage.setItem('tiles-set',JSON.stringify(set))}catch(x){}showSync()}
+$('cal').onclick=calStart;
+function showSync(){$('syncv').textContent=(set.off>0?'+':'')+set.off}
+function sync(d){set.man=true;setOff(set.off+d)}
+$('early').onclick=()=>sync(10);$('lateb').onclick=()=>sync(-10);
+$('live').hidden=!(self.gameApp&&gameApp.live);$('live').onclick=()=>live();
+
 /* ---------- Vibration ----------
    Android: Vibration API. iPhone has none: Safari ticks only when a real finger tap toggles a native switch,
    so the board and the menu keyboard are labels of hidden switches. The tick comes as the finger lifts.
@@ -475,8 +644,8 @@ function buzz(ms=14){
 
 /* ---------- Settings: difficulty and calm motion ----------
    lv: 0 regular, 1 hard, 3 almost crazy (crazy minus 10%), 2 crazy. Numbers are saved, so keep them. */
-const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,set={lv:1,calm:DESK};
-try{const q=JSON.parse(localStorage.getItem('tiles-set'))||{};if([0,1,2,3].includes(q.lv))set.lv=q.lv;if(typeof q.calm==='boolean')set.calm=q.calm}catch(e){}
+const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,set={lv:1,calm:DESK,off:40};
+try{const q=JSON.parse(localStorage.getItem('tiles-set'))||{};if([0,1,2,3].includes(q.lv))set.lv=q.lv;if(typeof q.calm==='boolean')set.calm=q.calm;if(Number.isFinite(q.off)&&q.man){set.off=q.off;set.man=true}}catch(e){}
 const FAST=[1,1.15,1.3,1.17]; // written pieces keep their tiles and only get faster
 const fullTxt=s=>{if(s.audio)return s.full;const [m,x]=s.full.split(':');return mmss((m*60+ +x)/FAST[set.lv])};
 const bk=id=>set.lv?id+'@'+set.lv:id; // bests are kept per difficulty
@@ -644,6 +813,8 @@ function sprite(k,w,h,paint){if(spr[k])return spr[k];const c=newC(w,h);paint(c.g
 const ro=new ResizeObserver(()=>{if(!$('game').hidden){size();draw()}});ro.observe($('stage'));
 
 function start(song){
+  if(song.live)return live();
+  stopLive();
   stopSong();
   if(!song.audio){song.v0??=song.v;song.v=song.v0*FAST[set.lv]}
   $('menu').hidden=true;$('game').hidden=false;$('panel').hidden=true;$('pause').hidden=false;$('load').hidden=true;size();
@@ -677,8 +848,10 @@ const nextGroup=()=>{const f=G.tiles.find(t=>!t.hit);return f?G.tiles.filter(t=>
 
 function press(col,y,id){
   if(!G||(G.st!=='ready'&&G.st!=='play'))return;
+  if(G.cal){calTap(performance.now());return}
   const grp=nextGroup(),t=grp.find(t=>t.col===col);
   const row=y==null?null:G.scroll+(H-y)/rh;
+  if(t&&G.song.live&&t.s>G.scroll+1+.35*G.v)return; // too early for this tile
   if(t&&t.s<G.scroll+VR&&(row==null||(row>t.s-1.3&&row<t.s+t.len+1.3))){hit(t,row,id);return}
   if(G.st==='ready')return;
   // Lenient: tapping a tile that is already played, or one slightly ahead of its turn, is not a mistake
@@ -686,6 +859,7 @@ function press(col,y,id){
     ?G.tiles.some(t=>t.col===col&&t.s<(grp[0]?.s??0)+2.5&&t.s+t.len>G.scroll)
     :G.tiles.some(t=>t.col===col&&row>t.s-.35&&row<t.s+t.len+.35);
   if(near)return;
+  if(G.song.live){G.combo=0;return}
   const r=row??grp[0]?.s+.5;
   lose({wrong:1,s:Math.floor(r),len:1,col});
 }
@@ -695,6 +869,7 @@ function hit(t,row,id){
     G.st='play';last=performance.now();
     if(G.song.audio){const q=G.scroll-1,L=Math.max(0,Math.floor(q/G.song.rows));playSong(G,L,(q-L*G.song.rows)/G.song.v)}
   }
+  if(G.song.live){G.combo++;G.top=Math.max(G.top,G.combo);if(++G.hits%60===0){G.lap++;G.stars=Math.min(6,G.lap);G.flash=1}}
   if(!t.start){G.score++;if(t.lap>G.lap){G.stars=Math.min(6,t.lap);G.flash=1;G.lap=t.lap}hud()}
   G.fx.push({x:(t.col+.5)*cw,s:t.s+.5,a:t.at});
   t.hs=G.scroll;
@@ -724,12 +899,13 @@ function panel(title,msg,cont){
   $('cont').hidden=!cont;$('cont').textContent=cont||'';$('again').className=cont?'':'main';$('panel').hidden=false;
 }
 function pause(){
+  if(G&&G.song.live){if(G.st==='play')endLive();return}
   if(!G||G.st!=='play')return;
   for(const t of G.tiles)if(t.held!=null&&!t.done)release(t.held);
   stopSong();G.st='paused';panel('הפסקה',G.song.name,'המשך');
 }
 $('pause').onclick=()=>{if(G&&G.st==='ready')home();else pause()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!(G&&G.song.live))pause()});
 $('cont').onclick=()=>{
   audio();
   if(G.st==='dead')G.bad=null;
@@ -737,15 +913,15 @@ $('cont').onclick=()=>{
   G.st='ready';$('panel').hidden=true;$('pause').hidden=false;
 };
 $('again').onclick=()=>{audio();start(G.song)};
-function home(){stopSong();G=null;cancelAnimationFrame(raf);$('game').hidden=true;$('menu').hidden=false;menu()}
+function home(){stopSong();stopLive();G=null;cancelAnimationFrame(raf);$('game').hidden=true;$('menu').hidden=false;menu()}
 $('home').onclick=home;
 
 function loop(now){
   if(!G)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G.st==='play'){
-    const goal=G.song.v*(1+(G.song.full?.07*G.lap:G.lap<3?.2*G.lap:.6+.13*(G.lap-3)));
-    if(G.song.audio)follow(dt);else{G.v+=(goal-G.v)*Math.min(1,dt*1.5);G.scroll+=G.v*dt}
+    if(!G.song.live){const goal=G.song.v*(1+(G.song.full?.07*G.lap:G.lap<3?.2*G.lap:.6+.13*(G.lap-3)));
+    if(G.song.audio)follow(dt);else{G.v+=(goal-G.v)*Math.min(1,dt*1.5);G.scroll+=G.v*dt}}else liveTick(dt,now);
     for(const t of G.tiles){
       if(t.len>1&&t.hit&&t.held!=null&&!t.done){
         while(t.q.length&&G.scroll-t.hs>=t.q[0].o-.02){const n=t.q.shift();note(n.m,n.g)}
@@ -756,10 +932,12 @@ function loop(now){
         }
       }
     }
+    if(!G.song.live){
     const f=G.tiles.find(t=>!t.hit);
     if(f&&f.s+1.05<G.scroll)lose(f);
     if(G.tiles[0].s+G.tiles[0].len<G.scroll-8)G.tiles=G.tiles.filter(t=>t.s+t.len>G.scroll-2);
     if(G.tiles.at(-1).s<G.scroll+30)addLap();
+    }
   }else if(G.st==='dead'){
     const k=Math.min(1,(now-G.over)/350);G.scroll=G.from+(G.to-G.from)*(1-(1-k)**3);
   }
@@ -804,8 +982,8 @@ function draw(now=performance.now()){
   if(!G||!W)return;
   const px=v=>Math.round(v*Q),TH=tileH(),sc=G.scroll*rh*Q,Y=s=>Math.round(LH-s*rh*Q+sc);
   cx.drawImage(bgS(G.lap),0,0);
-  const goT=G.st==='ready'?(G.scroll>0?'האריח המסומן ממשיך':'האריח הזהוב מתחיל')+(guide?' (או רווח)':''):'';
-  if(goT!==G.goT){G.goT=goT;$('go').textContent=goT;$('go').hidden=!goT;$('go').style.bottom=guide?'15%':''}
+  const goT=G.song.live?(G.st==='play'?G.msg||'':''):G.st==='ready'?(G.scroll>0?'האריח המסומן ממשיך':'האריח הזהוב מתחיל')+(guide?' (או רווח)':''):'';
+  if(goT!==G.goT){G.goT=goT;$('go').textContent=goT;$('go').hidden=!goT;$('go').style.bottom=G.song.live?'26%':guide?'15%':''}
   if(set.calm&&!STILL){ // rising ripples and bubbles: movement up, against the tiles, so the eye does not adapt to one direction
     const live=G.st==='play'||G.st==='ready',gap=Math.max(8,Math.round(TH*.55)),o=Math.round((G.dr||0)*rh*Q),c=sprite('rip'+live,LW,3,(x,w)=>{x.fillStyle=live?'#d9f2e02e':'#d9f2e070';for(let i=0;i<w;i++)for(let y=0;y<3;y++)if((i+y)%2===0&&(y===1||i%8<5))x.fillRect(i,y,1,1)});
     for(let y=-(o%gap);y<LH;y+=gap)cx.drawImage(c,0,y);
@@ -828,7 +1006,8 @@ function draw(now=performance.now()){
         cx.drawImage(ringS(),x+((LC-19)>>1),y+h-(TH>>1)-9);
       }
       cx.globalAlpha=1;
-    }else if(t.hit)cx.drawImage(gone(kind,Math.min(4,1+((now-t.at)/45|0))),x,y);
+    }else if(t.miss)cx.drawImage(tileS('r'),x,y);
+    else if(t.hit)cx.drawImage(gone(kind,Math.min(4,1+((now-t.at)/45|0))),x,y);
     else cx.drawImage(tileS(kind),x,y);
   }
   if(guide){ // computer: the line to press on, the key of each lane, and the key on each coming tile
@@ -870,6 +1049,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){ // starts the song; on the pause and game-over screens it presses the main button
     e.preventDefault();if(e.repeat)return;
     if(!$('panel').hidden)($('cont').hidden?$('again'):$('cont')).click();
+    else if(G.cal)calTap(e.timeStamp);
     else if(G.st==='ready'){audio();const t=nextGroup()[0];if(t)press(t.col,null,'Space')}
     return;
   }
@@ -883,7 +1063,7 @@ addEventListener('blur',()=>down.fill(0));
 $('appquit').onclick=()=>gameApp.quit();$('appfull').onclick=()=>gameApp.full();
 if(!gameApp.ownSong)SONGS.splice(SONGS.findIndex(s=>s.id==='mine'),1);
 { // updates
-  const NEWS='כפתור העדכון עובד!',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
+  const NEWS='האזנה חיה עם כיוון אוטומטי',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
   const look=async()=>{last=Date.now();const u=await gameApp.check();if(!u)return;to=u.version;if(u.needsApp){lab('יש גרסה חדשה של המשחק להורדה');b.disabled=true}else{lab('עדכון זמין '+u.version);b.title=u.notes}};
   b.onclick=async()=>{if(b.disabled)return;b.disabled=true;lab('מוריד עדכון…');if(!await gameApp.install()){lab('העדכון נכשל. נסה שוב');b.disabled=false}};
   look();setInterval(()=>{if(b.hidden&&!$('menu').hidden&&Date.now()-last>18e5)look()},6e4);

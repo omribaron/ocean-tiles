@@ -1,7 +1,7 @@
 {
- "version": "1.1.1",
+ "version": "1.2.1",
  "app": "1.1.0",
- "notes": "כפתור העדכון עובד!",
+ "notes": "האזנה חיה עם כיוון אוטומטי",
  "files": {
   "fonts/OFL.txt": "934a45d3b43276e1f857301e9cb07e00b829cca3d0c13e8e6f8c6790dd6c8a2c",
   "fonts/handjet-hebrew-500-normal.woff2": "6cb4399b621a5d7175256b41bf7e6afaebefb355471952ec8ccd4aef4175837a",
@@ -14,7 +14,7 @@
   "fonts/handjet-latin-700-normal.woff2": "af29e4f92c942faa085ecfe71cc7aa51be72841a5b79985db1347d8eea98b314",
   "fonts/handjet-latin-800-normal.woff2": "b6d9e454edd5a0887426fcb67182b6b3d24c032a102092fc85a090ba83595ff5",
   "fonts/handjet-latin-900-normal.woff2": "f3a60427c905001363f019ff4a96e6c47ac11994d55056bbc7352c3eda2917f6",
-  "index.html": "02a9e001cb1777972d8784fbf24d5e5050de7f0634cceb94598778c0ab07e58e",
+  "index.html": "7c6e75ca14bdd9d63cc8438368d795fcb567b8bcc538246a87777f721f8e5c60",
   "songs/canon.json": "3db36959d4ab010c55f6f54498fddc1f8c230efd00fbe443e8f3f2cd4b18ae65",
   "songs/elise.json": "39915d515fe17ed41abd1266edc3a83e606371cab492fbf7fcbd9891bf5c8788",
   "songs/enter.json": "044de67df96bce14b7b2808429cfb891978fa781ad471f772555b2ef7e46417a",
