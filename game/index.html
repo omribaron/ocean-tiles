@@ -31,80 +31,123 @@ h1,h2,p{margin:0}
 <body>
 
 <style>
-#menu{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+#menu{position:fixed;inset:0;background:var(--bg);overflow:hidden}
 canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
-.hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(330px,56vh,520px);padding:0 max(16px,calc(50vw - 340px))}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%}
-#appbar{position:absolute;z-index:1;top:24px;left:24px;display:flex;gap:8px;direction:ltr}#appbar button{background:#07121f;font-size:21px;font-weight:700;padding:0 16px;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}#appbar button:hover{background:#17506b}#appbar #appup{background:#ffd166;color:#07121f}
-.hero h1{position:relative;font-size:clamp(62px,17vw,120px);font-weight:900;line-height:.82;color:var(--ivory);text-shadow:4px 4px 0 var(--bg),8px 8px 0 #07121f99}
-.hero p{position:relative;font-size:22px;margin:14px 0 16px;text-shadow:2px 2px 0 var(--bg)}
-#keys{direction:ltr;position:relative;height:clamp(84px,15vh,124px);display:flex;gap:4px;touch-action:none;background:var(--bg);padding:8px 8px 0;box-shadow:0 -4px 0 #c98a2e,0 -8px 0 var(--bg)}
-#keys i{flex:1;background:var(--ivory);box-shadow:inset 0 -8px 0 #7db3ac,inset 4px 0 0 #f4fff8}
-#keys b{position:absolute;top:8px;height:58%;width:7%;transform:translateX(-50%);background:var(--bg);box-shadow:inset 4px 0 0 #17506b,inset 0 -8px 0 #0b1e33,0 4px 0 #3fa7a066}
-#keys .on{background:var(--sun)}
-#menu>#set,#menu>#add{padding-inline:max(16px,calc(50vw - 340px))}
-#songs{padding:0 max(0px,calc(50vw - 356px)) 40px}
-/* stepped pixel corners */
-.song,.seg,#calm,#set button,#panel button,#pause,.go,#add i{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
-.song{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:16px;width:calc(100% - 32px);margin:8px 16px;text-align:start;padding:12px 14px;background:#10314a;box-shadow:inset 0 -4px 0 #0b1e33,inset 0 4px 0 #17506b}
-.song:hover{background:#17506b}.song:active{transform:translateY(2px)}
-.song strong{display:block;font-size:28px;font-weight:700;line-height:1.05}
+#heroart{position:absolute;inset:0;width:100%;height:100%}
+.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:clamp(20px,4vh,48px) 16px}
+.scr[hidden]{display:none}
+.scr::before,.scr::after{content:"";margin:auto} /* centre when short, scroll when long */
+.scr>*{flex:none}
+h1{font-size:clamp(66px,min(17vw,19vh),150px);font-weight:900;line-height:.82;text-align:center;direction:ltr;color:var(--ivory);text-shadow:4px 0 0 var(--bg),-4px 0 0 var(--bg),0 -4px 0 var(--bg),0 4px 0 var(--bg),4px 8px 0 var(--bg),8px 12px 0 #07121f99}
+.box{width:min(640px,100%);background:#07121fe8;padding:20px;clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px))}
+.box h2{font-size:44px;font-weight:900;line-height:1;margin-bottom:16px}
+.box h3{margin:18px 0 6px;font-size:23px;font-weight:700;color:var(--sun)}
+/* menu buttons */
+.nav{width:min(440px,100%);display:flex;flex-direction:column;gap:10px;margin-top:clamp(18px,4vh,40px)}
+.b{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:clamp(48px,7.4vh,62px);padding:0 18px;font-size:clamp(26px,3.8vh,32px);font-weight:700;line-height:1;background:#10314a;color:var(--ivory);box-shadow:inset 0 -4px 0 #07121f99,inset 0 4px 0 #237a86;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.b[hidden]{display:none}
+.b:hover,.b:focus{outline:0;background:var(--ivory);color:var(--bg);box-shadow:inset 0 -4px 0 #7db3ac}
+.b:active{transform:translateY(3px)}
+.b.hot{min-height:clamp(72px,12vh,100px);font-size:clamp(40px,6.6vh,56px);font-weight:900;background:var(--hot);color:var(--bg);box-shadow:inset 0 -8px 0 #a33443,inset 0 4px 0 #ffd0bd}
+.b.hot:hover,.b.hot:focus{background:var(--sun);box-shadow:inset 0 -8px 0 #b87a22,inset 0 4px 0 #fff0b8}
+.b.sun{background:var(--sun);color:var(--bg);box-shadow:inset 0 -4px 0 #b87a22}
+.b.back{width:auto;min-width:150px;margin:18px auto 0}
+#lvb{justify-content:space-between}#lvb i{width:20px;height:20px;background:currentColor;clip-path:polygon(100% 0,80% 0,80% 20%,60% 20%,60% 40%,40% 40%,40% 60%,60% 60%,60% 80%,80% 80%,80% 100%,100% 100%)}#lvb i:first-child{transform:scaleX(-1)}
+#live i{flex:none;display:block;width:52px;height:48px;--k:linear-gradient(var(--bg),var(--bg)) no-repeat;background:var(--k) 0 50%/8px 16px,var(--k) 11px 50%/8px 32px,var(--k) 22px 50%/8px 48px,var(--k) 33px 50%/8px 24px,var(--k) 44px 50%/8px 36px;animation:eq 1s steps(1) infinite}
+@keyframes eq{25%{background-size:8px 32px,8px 16px,8px 28px,8px 44px,8px 20px}50%{background-size:8px 44px,8px 24px,8px 36px,8px 16px,8px 32px}75%{background-size:8px 24px,8px 44px,8px 16px,8px 36px,8px 12px}}
+.note{max-width:440px;margin-top:14px;text-align:center;font-size:21px;line-height:1.3;text-shadow:2px 2px 0 var(--bg),-2px 0 0 var(--bg)}.note:empty{display:none}
+#rec{color:var(--sun);font-weight:700}
+#appver{font-size:18px;color:#a9dccb}
+/* settings rows */
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;padding:6px 0;border-top:4px solid #10314a;font-size:24px;font-weight:600}
+.row small{display:block;font-size:18px;font-weight:500;color:#a9dccb;line-height:1.2}
+.row .b{width:auto;min-width:112px;min-height:46px;font-size:23px;flex:none}
+.b[aria-pressed=true]:not(:hover):not(:focus){background:var(--tide);color:var(--bg);box-shadow:inset 0 -4px 0 #17506b}
+@media(max-width:520px){.row:has(#keyrow){flex-direction:column;align-items:stretch}#keyrow .b{flex:1}}
+#toSongs.hot{order:-1}
+#keyrow{direction:ltr;display:flex;gap:8px}#keyrow .b{min-width:56px;padding:0 8px;font-size:28px}#keyrow .b.wait{background:var(--sun);color:var(--bg)}
+#vol{appearance:none;-webkit-appearance:none;width:min(220px,42vw);height:44px;background:linear-gradient(#17506b,#17506b) center/100% 8px no-repeat;direction:ltr;margin:0}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:32px;background:var(--sun);box-shadow:inset 0 -4px 0 #b87a22}#vol::-moz-range-thumb{width:20px;height:32px;border:0;border-radius:0;background:var(--sun)}
+#vol:focus{outline:4px solid var(--sun)}
+/* songs */
+.song,#panel button,#pause,.go,#add i{clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.song{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:16px;width:100%;margin-top:8px;text-align:start;padding:12px 14px;background:#10314a;box-shadow:inset 0 -4px 0 #0b1e33,inset 0 4px 0 #17506b}
+.song:hover,.song:focus{background:#17506b;outline:0;box-shadow:inset 0 0 0 4px var(--sun)}.song:active{transform:translateY(2px)}
+.song strong{display:block;font-size:28px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
 .song span{font-size:19px;color:#a9dccb;line-height:1.2;display:block}
 .song svg{width:18px;height:18px;margin-inline-end:4px;shape-rendering:crispEdges}
 .song img{width:56px;height:56px;image-rendering:pixelated}
 .go{width:48px;height:48px;background:var(--hot);box-shadow:inset 0 -4px 0 #a33443;display:grid;place-items:center}
 .go::after{content:"";width:20px;height:20px;background:var(--bg);clip-path:polygon(0 0,20% 0,20% 10%,40% 10%,40% 20%,60% 20%,60% 30%,80% 30%,80% 40%,100% 40%,100% 60%,80% 60%,80% 70%,60% 70%,60% 80%,40% 80%,40% 90%,20% 90%,20% 100%,0 100%)}
 .mine{position:relative}
-.del{position:absolute;bottom:10px;left:84px;background:none;font-size:19px;text-decoration:underline;color:#ffb59e;padding:0 10px}
-#set{display:flex;flex-wrap:wrap;gap:10px;padding:16px 16px 14px;background:var(--bg)}
-.seg{display:flex;flex:1 1 330px;gap:4px;background:var(--deep);padding:6px}
-.seg button{flex:1 1 auto;padding:0 8px;font-size:21px;white-space:nowrap;background:none;font-weight:600}
-.seg [aria-pressed=true]{background:var(--ivory);color:var(--bg);box-shadow:inset 0 -4px 0 #7db3ac}
-#calm{flex:1 1 170px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--deep);padding:0 14px;font-size:21px}
-#calm[aria-pressed=true] b{color:var(--sun)}
-#live{position:relative;display:flex;align-items:center;justify-content:center;gap:20px;width:100%;min-height:96px;background:var(--hot);color:var(--bg);box-shadow:inset 0 -8px 0 #a33443,inset 0 4px 0 #ffd0bd;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
-#live[hidden]{display:none}#live:hover{background:var(--sun);box-shadow:inset 0 -8px 0 #b87a22,inset 0 4px 0 #fff0b8}#live:active{transform:translateY(4px)}
-#live strong{font-size:clamp(40px,9vw,60px);font-weight:900;line-height:1}
-#live i{flex:none;display:block;width:52px;height:48px;--k:linear-gradient(var(--bg),var(--bg)) no-repeat;background:var(--k) 0 50%/8px 16px,var(--k) 11px 50%/8px 32px,var(--k) 22px 50%/8px 48px,var(--k) 33px 50%/8px 24px,var(--k) 44px 50%/8px 36px;animation:eq 1s steps(1) infinite}
-@keyframes eq{25%{background-size:8px 32px,8px 16px,8px 28px,8px 44px,8px 20px}50%{background-size:8px 44px,8px 24px,8px 36px,8px 16px,8px 32px}75%{background-size:8px 24px,8px 44px,8px 16px,8px 36px,8px 12px}}
-#livemsg:empty{margin:0 0 20px}
-.how,.mineh{padding-inline:max(16px,calc(50vw - 340px))}
-.how{background:var(--deep);padding-block:18px}
-.how ol{margin:0;padding-inline-start:28px;font-size:23px;line-height:1.45}.how li::marker{color:var(--sun);font-weight:800}
-#rec{color:var(--sun);font-size:23px;font-weight:700}#rec:not(:empty){margin-top:10px}
-#menu>.tip{padding-inline:max(16px,calc(50vw - 340px))}
-.mineh{font-size:26px;font-weight:700;line-height:1;padding-block:26px 4px}
-#add{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 16px;background:var(--bg);cursor:pointer}
-#add:focus-within{outline:4px solid var(--sun);outline-offset:-4px}
+.del{position:absolute;bottom:4px;left:72px;background:none;font-size:19px;text-decoration:underline;color:#ffb59e;padding:0 10px}
+#add{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:#0b1e33;cursor:pointer}
+#add:focus-within,#add:hover{box-shadow:inset 0 0 0 4px var(--sun)}
 #add strong{display:block;font-size:26px;line-height:1.1}#add span{font-size:19px;color:#a9dccb}
 #add input{position:absolute;width:1px;height:1px;opacity:0}
-#add i{flex:none;width:52px;height:52px;margin-inline-start:auto;background:linear-gradient(#07121f,#07121f) center/24px 8px no-repeat,linear-gradient(#07121f,#07121f) center/8px 24px no-repeat var(--sun);box-shadow:inset 0 -4px 0 #b87a22}
-.tip{padding:16px 18px;font-size:20px;line-height:1.4;color:#a9dccb}
+#add i{flex:none;width:48px;height:48px;margin-inline-start:auto;background:linear-gradient(#07121f,#07121f) center/24px 8px no-repeat,linear-gradient(#07121f,#07121f) center/8px 24px no-repeat var(--sun);box-shadow:inset 0 -4px 0 #b87a22}
+.box ol,.box ul{margin:0;padding-inline-start:26px;font-size:22px;line-height:1.45}.box li::marker{color:var(--sun);font-weight:800}
 </style>
 <main id="menu">
-  <header class="hero">
-    <div id="appbar"><button id="appquit">יציאה</button><button id="appfull">חלון / מסך מלא</button><button id="appup" hidden></button></div>
-    <canvas id="heroart" class="px" aria-hidden="true"></canvas>
+  <canvas id="heroart" class="px" aria-hidden="true"></canvas>
+  <section class="scr" id="sMain">
     <h1 lang="en">Ocean Tiles</h1>
-    <p id="intro">המשחק מקשיב למוזיקה שלך והופך אותה לאריחים</p>
-    <button id="live" hidden><i></i><strong>האזן ושחק</strong></button>
-    <p id="livemsg" role="status"></p>
-    <label id="keys" aria-hidden="true"></label>
-  </header>
-  <div id="set">
-    <div class="seg" role="group" aria-label="רמת קושי"><button data-lv="0">רגיל</button><button data-lv="1">קשה</button><button data-lv="3">כמעט מטורף</button><button data-lv="2">מטורף</button></div>
-    <button id="calm"><span>הקלה לעיניים</span><b></b></button>
-  </div>
-  <section class="how">
-    <ol id="steps"><li>לחץ על "האזן ושחק"</li><li>הפעל שיר בספוטיפיי, ביוטיוב או בכל תוכנה</li><li>אחרי כ־5 שניות האריחים מתחילים לרדת</li></ol>
-    <p id="rec"></p>
+    <div class="nav">
+      <button class="b sun" id="appup" hidden></button>
+      <button class="b hot" id="live" hidden><i></i>האזן ושחק</button>
+      <button class="b" id="lvb"><i></i><span id="lvt"></span><i></i></button>
+      <button class="b" data-go="sSongs" id="toSongs">שירים מקובץ</button>
+      <button class="b" data-go="sSet">הגדרות</button>
+      <button class="b" data-go="sHelp">איך משחקים</button>
+      <button class="b" id="appquit" hidden>יציאה</button>
+    </div>
+    <p class="note" id="livemsg" role="status"></p>
+    <p class="note" id="rec"></p>
+    <p class="note" id="appver"></p>
   </section>
-  <h2 class="mineh">שירים מקובץ</h2>
-  <label id="add"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.mid,.midi,audio/midi"><div><strong>הוסף שיר מהמחשב</strong><span id="addmsg" role="status">קובץ MP3, M4A או MIDI. השיר נשאר רק במחשב שלך.</span></div><i></i></label>
-  <section id="songs" aria-label="השירים שהוספת"></section>
-  <p class="tip">לוחצים על האריחים מלמטה למעלה, ואריח ארוך מחזיקים עד הסוף. במחשב: A S D F, כשהאריח נוגע בקו הצהוב. בהאזנה אי אפשר להיפסל, פספוס רק שובר את הרצף. בשיר מקובץ האריחים בצבע אלמוג יושבים על השירה, ואפשר להמשיך אחרי כל פסילה.</p>
-  <p class="tip" id="appver" style="text-align:center;padding-bottom:0"></p>
-  <p style="text-align:center;padding:10px 0 30px"><button id="appcheck" style="background:#17506b;padding:0 20px;font-size:21px;font-weight:700">בדוק עדכונים</button></p>
+  <section class="scr" id="sSongs" hidden>
+    <div class="box">
+      <h2>שירים מקובץ</h2>
+      <label id="add"><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.mid,.midi,audio/midi"><div><strong>הוסף שיר מהמחשב</strong><span id="addmsg" role="status">קובץ MP3, M4A או MIDI. השיר נשאר רק במחשב שלך.</span></div><i></i></label>
+      <section id="songs" aria-label="השירים שהוספת"></section>
+    </div>
+    <button class="b back" data-go="sMain">חזרה</button>
+  </section>
+  <section class="scr" id="sSet" hidden>
+    <div class="box">
+      <h2>הגדרות</h2>
+      <div class="row"><div>מקשים<small id="keymsg">לחץ על מקש כדי להחליף אותו</small></div><div id="keyrow"></div></div>
+      <div class="row"><div>הקלה לעיניים<small>בועות ואדוות שעולות נגד כיוון האריחים</small></div><button class="b" id="calm"></button></div>
+      <div class="row"><div>עוצמה<small>של שירים מקובץ וצלילי המשחק</small></div><input id="vol" type="range" min="0" max="100" step="5" aria-label="עוצמה"></div>
+      <div class="row" id="syncrow" hidden><div>סנכרון ההאזנה<small id="syncinfo"></small></div><button class="b" id="syncauto">אוטומטי</button></div>
+      <div class="row" id="fullrow" hidden><div>תצוגה<small>או F11 בכל רגע</small></div><button class="b" id="appfull">חלון / מסך מלא</button></div>
+      <div class="row" id="uprow" hidden><div>עדכונים<small id="news"></small></div><button class="b" id="appcheck">בדוק עדכונים</button></div>
+      <div class="row"><div>ברירת מחדל<small>מחזיר את ההגדרות, לא מוחק שיאים או שירים</small></div><button class="b" id="reset">איפוס</button></div>
+    </div>
+    <button class="b back" data-go="sMain">חזרה</button>
+  </section>
+  <section class="scr" id="sHelp" hidden>
+    <div class="box">
+      <h2>איך משחקים</h2>
+      <ul>
+        <li>לוחצים על האריחים לפי הסדר, מלמטה למעלה.</li>
+        <li id="helpkeys"></li>
+        <li>אריח ארוך מחזיקים עד הסוף ומקבלים בונוס.</li>
+      </ul>
+      <h3>האזן ושחק</h3>
+      <ul>
+        <li>הפעל שיר בספוטיפיי, ביוטיוב או בכל תוכנה. אחרי כ־5 שניות האריחים מתחילים לרדת.</li>
+        <li>אי אפשר להיפסל. פספוס רק שובר את הרצף.</li>
+        <li>המשחק מקשיב בלבד, הוא לא מקליט ולא שומר את השיר.</li>
+      </ul>
+      <h3>שירים מקובץ</h3>
+      <ul>
+        <li>בקובץ MP3 האריחים בצבע אלמוג יושבים על השירה. בקובץ MIDI אתה מנגן את התווים בעצמך.</li>
+        <li>נפסלת? אפשר להמשיך מאותו מקום כמה פעמים שרוצים.</li>
+      </ul>
+    </div>
+    <button class="b back" data-go="sMain">חזרה</button>
+  </section>
 </main>
 
 <style>
@@ -159,13 +202,13 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:
 const $=id=>document.getElementById(id);
 
 /* ---------- Piano sound, synthesised (menu keys, wrong notes) ---------- */
-let ac,out,bufs={};
+let ac,out,master,bufs={};
 function audio(){
   if(!ac){
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     ac=new A();
-    const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-14;cmp.connect(ac.destination);
+    const cmp=ac.createDynamicsCompressor();cmp.threshold.value=-14;master=ac.createGain();master.gain.value=set.vol/80;master.connect(ac.destination);cmp.connect(master);
     out=ac.createGain();out.gain.value=.75;out.connect(cmp);
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
@@ -469,7 +512,7 @@ let src=null;
 function stopSong(){if(src){try{src.onended=null;src.stop()}catch(e){}src.disconnect();src=null}}
 function playSong(g,L,P){
   stopSong();const s=g.song,now=ac.currentTime;g.L=L;g.rate=1+.06*L;g.P=P;g.t=now;
-  src=ac.createBufferSource();src.buffer=s.buf;src.playbackRate.value=g.rate;src.connect(ac.destination);
+  src=ac.createBufferSource();src.buffer=s.buf;src.playbackRate.value=g.rate;src.connect(master);
   P<0?src.start(now-P/g.rate,0):src.start(now,P);
 }
 function follow(dt){
@@ -636,15 +679,25 @@ function calTap(ts){
     while(v>a+h/2)v-=h;while(v<a-h/2)v+=h;set.man=true;setOff(Math.round(v*1000));G.calMsg='מכוון!'}
   G.calAt=performance.now();
 }
-function setOff(v){set.off=Math.max(-300,Math.min(450,v));try{localStorage.setItem('tiles-set',JSON.stringify(set))}catch(x){}showSync()}
+function setOff(v){set.off=Math.max(-300,Math.min(450,v));keep();showSync()}
 $('cal').onclick=calStart;
 function showSync(){$('syncv').textContent=(set.off>0?'+':'')+set.off}
 function sync(d){set.man=true;setOff(set.off+d)}
 $('early').onclick=()=>sync(10);$('lateb').onclick=()=>sync(-10);
 const CAN=!!(self.gameApp&&gameApp.live);
-$('live').hidden=!CAN;$('live').onclick=()=>live();
-if(!CAN){$('steps').hidden=true;$('steps').parentNode.hidden=true;$('livemsg').textContent='ההאזנה עובדת באפליקציה של Ocean Tiles ל־Windows. כאן אפשר לשחק עם שיר מקובץ.'}
-addEventListener('keydown',e=>{if(CAN&&!G&&e.code==='Space'&&!e.repeat&&!/BUTTON|INPUT/.test(document.activeElement.tagName)){e.preventDefault();live()}});
+$('live').hidden=!CAN;$('live').onclick=()=>live();$('syncrow').hidden=!CAN;
+if(!CAN){$('toSongs').classList.add('hot');$('livemsg').textContent='האזנה לספוטיפיי ויוטיוב עובדת באפליקציה של Ocean Tiles ל־Windows.'}
+/* window buttons and updates, in the app only */
+if(self.gameApp){
+  const NEWS='תפריט חדש, הגדרות ושינוי מקשים',b=$('appup'),c=$('appcheck'),lab=t=>{b.textContent=t;b.hidden=false};let last=0;
+  for(const i of['appquit','fullrow','uprow'])$(i).hidden=false;
+  $('appquit').onclick=()=>gameApp.quit();$('appfull').onclick=()=>gameApp.full();
+  const look=async()=>{last=Date.now();const u=await gameApp.check();if(!u)return;if(u.needsApp){lab('יש גרסה חדשה להורדה');b.disabled=true}else{lab('עדכון זמין '+u.version);b.title=u.notes}};
+  b.onclick=async()=>{if(b.disabled)return;b.disabled=true;lab('מוריד עדכון…');if(!await gameApp.install()){lab('העדכון נכשל. נסה שוב');b.disabled=false}};
+  look();setInterval(()=>{if(b.hidden&&!$('menu').hidden&&Date.now()-last>12e4)look()},15e3);
+  gameApp.version().then(v=>{$('appver').textContent='גרסה '+v;$('news').textContent='מה חדש: '+NEWS});
+  c.onclick=async()=>{c.disabled=true;c.textContent='בודק…';await look();c.textContent=b.hidden?'אין עדכון חדש':'יש עדכון!';if(!b.hidden)setTimeout(()=>show('sMain'),900);setTimeout(()=>{c.disabled=false;c.textContent='בדוק עדכונים'},3000)};
+}
 
 /* ---------- Vibration ----------
    Android: Vibration API. iPhone has none: Safari ticks only when a real finger tap toggles a native switch,
@@ -660,25 +713,70 @@ tick($('pad'));
 function buzz(ms=14){
   if(!IOS){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}return}
   if(!ac)return;
-  const o=ac.createBufferSource();o.buffer=thumpBuf();o.connect(ac.destination);o.start();
+  const o=ac.createBufferSource();o.buffer=thumpBuf();o.connect(master);o.start();
 }
 
 /* ---------- Settings: difficulty and calm motion ----------
    lv: 0 regular, 1 hard, 3 almost crazy (crazy minus 10%), 2 crazy. Numbers are saved, so keep them. */
-const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,set={lv:1,calm:DESK,off:40};
-try{const q=JSON.parse(localStorage.getItem('tiles-set'))||{};if([0,1,2,3].includes(q.lv))set.lv=q.lv;if(typeof q.calm==='boolean')set.calm=q.calm;if(Number.isFinite(q.off)&&q.man){set.off=q.off;set.man=true}}catch(e){}
+const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,KEYS0=['KeyA','KeyS','KeyD','KeyF'],set={lv:1,calm:true,off:40,vol:80,keys:[...KEYS0],v:2};
+const okKey=c=>/^(Key[A-Z]|Digit\d|Numpad\d|Arrow(Left|Right|Up|Down)|Semicolon|Quote|Comma|Period|Slash|BracketLeft|BracketRight|Minus|Equal)$/.test(c);
+try{
+  const q=JSON.parse(localStorage.getItem('tiles-set'))||{};
+  if([0,1,2,3].includes(q.lv))set.lv=q.lv;if(typeof q.calm==='boolean'&&q.v===2)set.calm=q.calm;
+  if(Number.isFinite(q.off)&&q.man){set.off=q.off;set.man=true}
+  if(Number.isFinite(q.vol))set.vol=Math.max(0,Math.min(100,q.vol));
+  if(Array.isArray(q.keys)&&q.keys.length===4&&q.keys.every(k=>typeof k==='string'&&okKey(k))&&new Set(q.keys).size===4)set.keys=q.keys;
+}catch(e){}
+const keep=()=>{try{localStorage.setItem('tiles-set',JSON.stringify(set))}catch(x){}};
+const SIGN={Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'},sign=c=>SIGN[c]||c.at(-1);
+const down=[0,0,0,0];let KEY={},ABC=[];
+function useKeys(){KEY=Object.fromEntries(set.keys.map((c,i)=>[c,i]));ABC=set.keys.map(sign);down.fill(0)}
 const bk=id=>set.lv?id+'@'+set.lv:id; // bests are kept per difficulty
+const LVN=['רגיל','קשה','מטורף','כמעט מטורף'],LVO=[0,1,3,2];
+let bind=-1;
 function showSet(){
-  
-  for(const b of document.querySelectorAll('#set [data-lv]'))b.setAttribute('aria-pressed',+b.dataset.lv===set.lv);
-  $('calm').setAttribute('aria-pressed',set.calm);$('calm').lastElementChild.textContent=set.calm?'פעיל':'כבוי';
+  $('lvt').textContent='רמה: '+LVN[set.lv];
+  $('calm').textContent=set.calm?'פעיל':'כבוי';$('calm').setAttribute('aria-pressed',set.calm);
+  $('vol').value=set.vol;if(master)master.gain.value=set.vol/80;
+  $('keyrow').innerHTML=set.keys.map((c,i)=>`<button class="b${bind===i?' wait':''}" data-key="${i}" aria-label="טור ${i+1}: ${esc(sign(c))}">${bind===i?'?':esc(sign(c))}</button>`).join('');
+  $('keymsg').textContent=bind<0?'לחץ על מקש כדי להחליף אותו':'עכשיו הקש את המקש החדש. Esc מבטל';
+  $('syncinfo').textContent=set.man?`כיוונת בעצמך: ${set.off}`:'נמדד לבד בכל האזנה';$('syncauto').disabled=!set.man;$('syncauto').textContent=set.man?'חזור לאוטומטי':'אוטומטי';
+  $('helpkeys').textContent=`במחשב: המקשים \u2066${set.keys.map(sign).join(' ')}\u2069, כשהאריח נוגע בקו הצהוב. בטלפון: פשוט נוגעים באריח.`;
 }
-$('set').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.lv){set.lv=+b.dataset.lv;MY.forEach(useLevel)}else set.calm=!set.calm;
-  try{localStorage.setItem('tiles-set',JSON.stringify(set))}catch(x){}
-  showSet();menu();
-};
+function setLevel(d){const i=LVO.indexOf(set.lv);set.lv=LVO[(i+d+4)%4];MY.forEach(useLevel);keep();showSet();menu()}
+$('lvb').onclick=e=>{const b=$('lvb').getBoundingClientRect();setLevel(e.detail&&e.clientX>b.right-70?-1:1)};
+$('calm').onclick=()=>{set.calm=!set.calm;keep();showSet()};
+$('vol').oninput=()=>{set.vol=+$('vol').value;keep();if(master)master.gain.value=set.vol/80};
+$('vol').onchange=()=>{audio();note(64,.7)};
+$('syncauto').onclick=()=>{set.man=false;set.off=40;keep();showSet()};
+$('reset').onclick=()=>{Object.assign(set,{calm:true,vol:80,keys:[...KEYS0],man:false,off:40});bind=-1;useKeys();keep();showSet()};
+$('keyrow').onclick=e=>{const b=e.target.closest('[data-key]');if(!b)return;bind=bind===+b.dataset.key?-1:+b.dataset.key;showSet();$('keyrow').children[+b.dataset.key].focus()};
+/* moving between the menu screens */
+let cur='sMain';
+const items=()=>[...$(cur).querySelectorAll('button,input')].filter(b=>!b.disabled&&b.offsetParent&&!b.classList.contains('del'));
+function show(id,from){
+  for(const c of document.querySelectorAll('.scr'))c.hidden=c.id!==id;
+  cur=id;bind=-1;showSet();$(id).scrollTop=0;
+  const f=from&&$(id).querySelector(`[data-go="${from}"]`)||(id==='sMain'?($('live').hidden?$('toSongs'):$('live')):null);if(DESK&&f)f.focus();else if(document.activeElement)document.activeElement.blur();
+}
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go,cur)});
+addEventListener('keydown',e=>{
+  if(G||$('menu').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(bind>=0){
+    e.preventDefault();e.stopImmediatePropagation();const i=bind;
+    if(e.code==='Escape')bind=-1;
+    else if(okKey(e.code)){const o=set.keys.indexOf(e.code);if(o>=0)set.keys[o]=set.keys[i];set.keys[i]=e.code;bind=-1;useKeys();keep()} // a key already in use swaps places
+    else{$('keymsg').textContent='המקש הזה לא מתאים. נסה אות, ספרה או חץ';return}
+    showSet();$('keyrow').children[i].focus();return;
+  }
+  if(e.code==='Escape'){if(cur!=='sMain')show('sMain',cur);return}
+  const a=document.activeElement;
+  if(a&&a.id==='lvb'&&/^Arrow(Left|Right)$/.test(e.code)){e.preventDefault();setLevel(e.code==='ArrowLeft'?1:-1);return}
+  if(e.code==='ArrowDown'||e.code==='ArrowUp'){
+    e.preventDefault();const l=items();if(!l.length)return;const i=l.indexOf(a),d=e.code==='ArrowDown'?1:-1,n=l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length];n.focus();n.scrollIntoView({block:'nearest'});
+  }else if((e.code==='Space'||e.code==='Enter')&&(!a||a===document.body)&&!e.repeat){e.preventDefault();const f=items()[0];if(f)f.focus()}
+  else if(e.code==='Enter'&&a&&a.id==='file'){e.preventDefault();a.click()}
+});
 
 /* ---------- Saved bests ---------- */
 let best={};try{best=JSON.parse(localStorage.getItem('tiles-best'))||{}}catch(e){}
@@ -705,7 +803,7 @@ function reduce(c,pal,amt=26,outline){
   x.putImageData(im,0,0);return c;
 }
 /* 5x7 letters for inside the canvases */
-const FONT={A:'01110100011000111111100011000110001',S:'01111100001000001110000010000111110',D:'11110100011000110001100011000111110',F:'11111100001000011110100001000010000','+':'00000001000010011111001000010000000','0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100'};
+const FONT={'A':'01110100011000111111100011000110001','B':'11110100011000111110100011000111110','C':'01110100011000010000100001000101110','D':'11110100011000110001100011000111110','E':'11111100001000011110100001000011111','F':'11111100001000011110100001000010000','G':'01110100011000010111100011000101111','H':'10001100011000111111100011000110001','I':'01110001000010000100001000010001110','J':'00111000100001000010000101001001100','K':'10001100101010011000101001001010001','L':'10000100001000010000100001000011111','M':'10001110111010110101100011000110001','N':'10001110011010110011100011000110001','O':'01110100011000110001100011000101110','P':'11110100011000111110100001000010000','Q':'01110100011000110001101011001001101','R':'11110100011000111110101001001010001','S':'01111100001000001110000010000111110','T':'11111001000010000100001000010000100','U':'10001100011000110001100011000101110','V':'10001100011000110001100010101000100','W':'10001100011000110101101011010101010','X':'10001100010101000100010101000110001','Y':'10001100010101000100001000010000100','Z':'11111000010001000100010001000011111','+':'00000001000010011111001000010000000','0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100',';':'00000001000000000000001000010001000',"'":'00100001000100000000000000000000000',',':'00000000000000000000001000010001000','.':'00000000000000000000000000110001100','/':'00001000010001000100010001000010000','[':'01110010000100001000010000100001110',']':'01110000100001000010000100001001110','-':'00000000000000011111000000000000000','=':'00000000001111100000111110000000000','←':'00000001000100011111010000010000000','→':'00000001000001011111000100010000000','↑':'00000001000111010101001000010000000','↓':'00000001000010010101011100010000000'};
 const glyph=(x,t,X,Y,k,col)=>{x.fillStyle=col;[...t].forEach((c,n)=>{const f=FONT[c];if(f)for(let i=0;i<35;i++)if(f[i]==='1')x.fillRect(X+(n*6+i%5)*k,Y+(i/5|0)*k,k,k)})};
 /* every song gets its own sea creature, grown from its id */
 const crea={};
@@ -791,14 +889,14 @@ function scene(id,t){
 }
 setInterval(()=>{
   if(document.hidden)return;const t=performance.now()/1000;
-  if(!$('menu').hidden){if($('menu').scrollTop<$('heroart').offsetHeight)scene('heroart',t)}
+  if(!$('menu').hidden){scene('heroart',t)}
   else if(!$('game').hidden&&innerWidth-W>60)scene('scene',t);
 },110);
 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function menu(){
   $('songs').innerHTML=MY.map(s=>{const b=best[bk(s.id)];return `<div class="mine"><button class="song" id="song-${s.id}" data-id="${s.id}" ><img src="${creature(s.id)}" alt=""><div><strong>${esc(s.name)}</strong><span>${s.by} · ${s.lvl||'ייבנה מחדש בפתיחה'}${s.full?` · ${s.full} דקות`:''}${b?` · שיא ${+b.p||0}`:''}</span><div aria-label="${starTxt(b?+b.s||0:0)}">${icons(b?+b.s||0:0,'#ffd166','#3a6f86')}</div></div><div class="go"></div></button><button class="del" data-del="${s.id}">מחק</button></div>`}).join('');
-  const b=best[bk('live')];$('rec').textContent=b?`השיא שלך ברמה הזו: ${b.p}`:'';
+  const b=best[bk('live')];$('rec').textContent=CAN&&b?`השיא שלך ברמה הזו: ${b.p}`:'';
 }
 $('songs').onclick=e=>{
   const d=e.target.closest('.del');
@@ -806,15 +904,6 @@ $('songs').onclick=e=>{
   const b=e.target.closest('.song');if(b){audio();start(MY.find(s=>s.id===b.dataset.id))}
 };
 
-/* Menu keyboard */
-{
-  const W=[60,62,64,65,67,69,71,72,74,76],B=[[61,1],[63,2],[66,4],[68,5],[70,6],[73,8],[75,9]];
-  $('keys').innerHTML=W.map(m=>`<i data-m="${m}"></i>`).join('')+B.map(([m,p])=>`<b data-m="${m}" style="left:${p*10}%"></b>`).join('');
-  tick($('keys'));
-  $('keys').onpointerdown=e=>{const k=e.target.closest('[data-m]');if(!k)return;audio();note(+k.dataset.m);k.classList.add('on');setTimeout(()=>k.classList.remove('on'),180)};
-  // iPhones only unlock sound when the finger lifts
-  $('keys').onclick=audio;
-}
 
 /* ---------- Game ---------- */
 const cv=$('cv'),cx=cv.getContext('2d',{alpha:false});
@@ -923,7 +1012,7 @@ $('cont').onclick=()=>{
   G.st='ready';$('panel').hidden=true;$('pause').hidden=false;
 };
 $('again').onclick=()=>{audio();start(G.song)};
-function home(){stopSong();stopLive();G=null;cancelAnimationFrame(raf);$('game').hidden=true;$('menu').hidden=false;menu()}
+function home(){stopSong();stopLive();G=null;cancelAnimationFrame(raf);$('game').hidden=true;$('menu').hidden=false;menu();show(cur)}
 $('home').onclick=home;
 
 function loop(now){
@@ -986,7 +1075,7 @@ const longS=len=>sprite('L'+len,LC,Math.round(len*rh*Q),(x,w,h)=>{
 });
 const ringS=()=>sprite('ring',19,19,x=>{x.fillStyle='#ffd166';for(const [a,b,c,d] of[[5,0,9,2],[5,17,9,2],[0,5,2,9],[17,5,2,9],[2,2,3,3],[14,2,3,3],[2,14,3,3],[14,14,3,3]])x.fillRect(a,b,c,d)});
 let guide=DESK;
-const down=[0,0,0,0],ABC='ASDF';
+
 const capKeyS=(i,on)=>sprite('k'+i+(on?1:0),19,21,(x,w,h)=>{const y=on?2:0;x.fillStyle='#07121f';x.fillRect(1,y,17,21-y);x.fillRect(0,y+1,19,19-y);x.fillStyle=on?'#ffd166':'#d9f2e0';x.fillRect(2,y+1,15,14);x.fillRect(1,y+2,17,12);x.fillStyle=on?'#b87a22':'#7db3ac';x.fillRect(2,y+15,15,on?2:4);glyph(x,ABC[i],7,y+5,1,'#07121f')});
 function draw(now=performance.now()){
   if(!G||!W)return;
@@ -1053,7 +1142,6 @@ cv.addEventListener('pointerdown',e=>{
 });
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{release(e.pointerId);if(ac&&ac.state!=='running')audio()});
 document.addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
-const KEY={KeyA:0,KeyS:1,KeyD:2,KeyF:3};
 addEventListener('keydown',e=>{
   if(!G||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){ // starts the song; on the pause and game-over screens it presses the main button
@@ -1070,16 +1158,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.code in KEY)down[KEY[e.code]]=0;release(e.code)});
 addEventListener('blur',()=>down.fill(0));
 
-$('appquit').onclick=()=>gameApp.quit();$('appfull').onclick=()=>gameApp.full();
-{ // updates
-  const NEWS='אפשר להוסיף גם קובצי MIDI',b=$('appup'),lab=t=>{b.textContent=t;b.hidden=false};let last=0,to='';
-  const look=async()=>{last=Date.now();const u=await gameApp.check();if(!u)return;to=u.version;if(u.needsApp){lab('יש גרסה חדשה של המשחק להורדה');b.disabled=true}else{lab('עדכון זמין '+u.version);b.title=u.notes}};
-  b.onclick=async()=>{if(b.disabled)return;b.disabled=true;lab('מוריד עדכון…');if(!await gameApp.install()){lab('העדכון נכשל. נסה שוב');b.disabled=false}};
-  look();setInterval(()=>{if(b.hidden&&!$('menu').hidden&&Date.now()-last>12e4)look()},15e3);
-  gameApp.version().then(v=>{$('appver').textContent='גרסה '+v+' · מה חדש: '+NEWS});
-  $('appcheck').onclick=async()=>{const c=$('appcheck');c.disabled=true;c.textContent='בודק…';await look();c.textContent=b.hidden?'אין עדכון חדש כרגע':'יש עדכון! הכפתור הצהוב למעלה';if(!b.hidden)$('menu').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{c.disabled=false;c.textContent='בדוק עדכונים'},4000)};
-}
-showSet();menu();
+useKeys();showSet();menu();show('sMain');
 tx('meta','readonly',o=>o.getAll()).then(l=>{MY.push(...l.filter(m=>!MY.some(s=>s.id===m.id)).sort((a,b)=>a.id<b.id?1:-1).map(mySong));if(MY.length&&!G)menu()}).catch(()=>{});
 gameApp.ready();
 }
