@@ -69,7 +69,7 @@ h1{font-size:clamp(76px,12.5vw,168px);font-weight:900;line-height:.78;direction:
     <canvas id="wave" aria-hidden="true"></canvas>
     <ol class="three">
       <li><h3>שמים מוזיקה</h3><p>ספוטיפיי, יוטיוב, או כל תוכנה אחרת. אין צורך לחבר חשבון.</p></li>
-      <li><h3>המשחק תופס את הקצב</h3><p>אחרי כ-5 שניות הקשבה הוא מבין מה הקצב ומנבא מה יבוא.</p></li>
+      <li><h3>המשחק תופס את הקצב</h3><p>אחרי כ-5 שניות הוא כבר על הקצב. בפעם הבאה שאותו שיר יתנגן הוא יזהה אותו, והאריחים יהיו מדויקים.</p></li>
       <li><h3>האריחים יורדים</h3><p>לוחצים עליהם על הקו, יחד עם השיר. פספסתם? השיר ממשיך, רק הרצף נשבר.</p></li>
     </ol>
   </div>
@@ -93,10 +93,12 @@ h1{font-size:clamp(76px,12.5vw,168px);font-weight:900;line-height:.78;direction:
       <figure class="shot"><div><img src="site/menu.png" width="1280" height="800" alt="המסך הראשי של Ocean Tiles עם הכפתור האזן ושחק"></div><figcaption>המסך הראשי</figcaption></figure>
     </div>
     <ul class="list" id="list">
+      <li><img alt="" data-c="minute"><div><h3>לומד את השירים שלכם</h3><p>שיר ששמע עד הסוף הוא מכיר. בפעם הבאה האריחים יושבים גם על השירה, לא רק על התופים.</p></div></li>
       <li><img alt="" data-c="star"><div><h3>ארבע רמות</h3><p>מרגיל ועד מטורף, עם שיא נפרד לכל רמה.</p></div></li>
-      <li><img alt="" data-c="canon"><div><h3>גם קבצים משלכם</h3><p>מוסיפים MP3 ומקבלים אריחים על השירה, או MIDI ומנגנים את התווים בעצמכם.</p></div></li>
+      <li><img alt="" data-c="canon"><div><h3>גם קבצים משלכם</h3><p>מוסיפים MP3 ומקבלים אריחים מדויקים מיד, או MIDI ומנגנים את התווים בעצמכם.</p></div></li>
       <li><img alt="" data-c="maple"><div><h3>נעים לעיניים</h3><p>בועות ואדוות עולות נגד כיוון האריחים, כדי להפחית את תחושת המריחה אחרי משחק ארוך.</p></div></li>
       <li><img alt="" data-c="turk"><div><h3>מתעדכן בלחיצה</h3><p>כשיש גרסה חדשה מופיע כפתור במשחק. לא צריך להתקין שוב.</p></div></li>
+      <li><img alt="" data-c="joy"><div><h3>המקשים שלכם</h3><p>A S D F, חצים, או כל ארבעה מקשים שנוחים לכם.</p></div></li>
     </ul>
   </div>
 </section>
@@ -141,7 +143,7 @@ code{font:16px/1.4 Consolas,monospace;overflow-wrap:anywhere;direction:ltr;unico
   <div class="in">
     <h2>שאלות</h2>
     <dl>
-      <div><dt>המשחק מקליט אותי?</dt><dd>לא. הוא שומע רק את מה שהמחשב משמיע, לא את המיקרופון, ולא שומר את המוזיקה.</dd></div>
+      <div><dt>המשחק מקליט אותי?</dt><dd>לא. הוא שומע רק את מה שהמחשב משמיע, לא את המיקרופון. השיר עצמו לא נשמר. נשארים רק הזמנים של האריחים וטביעת אצבע לזיהוי, והכול במחשב שלכם.</dd></div>
       <div><dt>זה עולה כסף?</dt><dd>לא. חינם, בלי פרסומות ובלי הרשמה.</dd></div>
       <div><dt>יש גרסה למק או לטלפון?</dt><dd>כרגע רק ל-Windows 10 ומעלה, 64 ביט.</dd></div>
       <div><dt>האריחים לא יושבים על הקצב?</dt><dd>לחצו "כוונון" בזמן ההאזנה והקישו רווח עם התופים. עוזר במיוחד באוזניות בלוטות'.</dd></div>
@@ -252,7 +254,7 @@ function life(x,w,h,t,k=1){
   const jy=h-((t*3.2+h*.55)%(h+30)),jx=w*.77+Math.sin(t*.25)*w*.03;map(JEL,jx,jy+Math.sin(t*2)*1.5,'#ff7d66','#a33443');
   const j2=h-((t*2.3+h*.2)%(h+30));map(JEL,w*.2+Math.sin(t*.2+2)*w*.03,j2,'#8fd3bd','#237a86');
 }
-const TILE={n:['#cfe9dc','#f4fff8','#7db3ac'],s:['#ff8a72','#ffd0bd','#b23a46'],g:['#ffd166','#fff0b8','#b87a22'],r:['#e8304a','#ff9aa0','#7a1230']};
+const TILE={n:['#cfe9dc','#f4fff8','#7db3ac'],g:['#ffd166','#fff0b8','#b87a22'],r:['#e8304a','#ff9aa0','#7a1230']};
 const slab=(x,w,h,[a,hi,lo])=>{
   x.fillStyle='#07121f';x.fillRect(1,0,w-2,h);x.fillRect(0,1,w,h-2);
   x.fillStyle=a;x.fillRect(2,1,w-4,h-2);x.fillRect(1,2,w-2,h-4);
@@ -280,7 +282,7 @@ function board(t){
   for(let n=Math.floor(s)-1;n<s+7;n++){
     if(n<0||n%8===7)continue;const cols=n%8===4?[PAT[n%16],(PAT[n%16]+2)%4]:[PAT[n%16]],y=Math.round(LY-TH-(n-s)*TH),age=(s-n)/v;
     for(const q of cols){
-      if(age<0){x.drawImage(til(n%8===2?'s':'n'),q*TW,y);glyph(x,'ASDF'[q],q*TW+10,y+9,2,'#07121f')}
+      if(age<0){x.drawImage(til('n'),q*TW,y);glyph(x,'ASDF'[q],q*TW+10,y+9,2,'#07121f')}
       else if(age<.3){if(age<.16)lit[q]=1;const l=1+age/.075|0;x.fillStyle='#cfe9dc';for(let j=0;j<TH;j++)for(let i=0;i<TW;i++)if(BAY[(j&3)*4+(i&3)]>l*4)x.fillRect(q*TW+i,y+j,1,1);x.fillStyle='#ffd166';for(let i=0;i<9;i++){const a=i*.7+n,R=8+age*60;x.fillRect(q*TW+15+Math.cos(a)*R|0,LY-14+Math.sin(a)*R-age*20|0,2,2)}}
     }
   }
@@ -293,7 +295,7 @@ function wave(t){
   const x=c.getContext('2d'),m=Math.round(w*.5),H=h>>1,v=26;x.fillStyle='#07121f';x.fillRect(0,0,w,h);
   for(let i=m+3;i<w;i+=3){const p=(i-m)/v-t,b=((p%.5)+.5)%.5,a=Math.max(.08,Math.exp(-(.5-b)*7)*(Math.floor(p*2)&1?.75:1)*(.75+.25*Math.sin(i*1.7+Math.floor(p*2)*9))),k=Math.max(1,a*H*.92|0);x.fillStyle=a>.6?'#ffd166':a>.3?'#ff7d66':'#3fa7a0';x.fillRect(i,H-k,2,k*2)}
   const L=h/4;x.fillStyle='#10314a';for(let i=1;i<4;i++)for(let j=0;j<m;j+=4)x.fillRect(j,i*L|0,2,1);
-  for(let n=Math.floor(t*2)-1;n>t*2-m/v*2-2;n--){const X=m-(t-n/2)*v-9|0,q=PAT[((n%16)+16)%16],y=q*L+1|0,z=Math.max(5,L-2|0);if(X>m-12)continue;x.fillStyle=n&1?'#cfe9dc':'#ff8a72';x.fillRect(X,y,9,z);x.fillStyle=n&1?'#f4fff8':'#ffd0bd';x.fillRect(X,y,9,1);x.fillStyle=n&1?'#7db3ac':'#b23a46';x.fillRect(X,y+z-2,9,2)}
+  for(let n=Math.floor(t*2)-1;n>t*2-m/v*2-2;n--){const X=m-(t-n/2)*v-9|0,q=PAT[((n%16)+16)%16],y=q*L+1|0,z=Math.max(5,L-2|0);if(X>m-12)continue;x.fillStyle='#cfe9dc';x.fillRect(X,y,9,z);x.fillStyle='#f4fff8';x.fillRect(X,y,9,1);x.fillStyle='#7db3ac';x.fillRect(X,y+z-2,9,2)}
   x.fillStyle='#ffd166';x.fillRect(m-1,0,2,h);for(let i=0;i<h;i+=4){x.fillRect(m-3,i,1,2);x.fillRect(m+2,i+2,1,2)}
 }
 let ls=0;
